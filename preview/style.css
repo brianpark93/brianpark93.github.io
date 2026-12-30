@@ -1120,14 +1120,11 @@ footer.foot { font-family: var(--mono); border-top: 1px solid var(--rule-ink); }
 
 /* ------------------------------------------------ one monospace face, all */
 :root {
-  --mono:  "IBM Plex Mono", Consolas, Menlo, "DejaVu Sans Mono",
-           "Pretendard Variable", Pretendard, monospace;   /* Hangul falls through to Pretendard */
   --sans:  var(--mono);
   --serif: var(--mono);
 }
 body { font-size: 15.6px; line-height: 1.75; font-variant-ligatures: none; }
 .hero .lede { font-size: 17.4px; line-height: 1.75; }
-.hero h1 .ko { font-family: "Pretendard Variable", Pretendard, sans-serif; }
 .entry .what strong { font-size: 16.2px; font-weight: 600; }
 .entry .what .note { font-size: 14.4px; }
 .pubs li { font-size: 15px; line-height: 1.75; }
