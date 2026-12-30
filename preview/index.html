@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dawon Park (design preview)</title>
+<style>
+  /* Text only: one monospace font on a grid of 1ch by --l, after explicit-sim-cost-estimator. */
+  :root { --l:19px; --ink:#111; --dim:#606060; --edit:#0a3fb0; --field:#eef2fb; color-scheme:light; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body { background:#fff; color:var(--ink); font:14px/var(--l) Consolas, Menlo, "DejaVu Sans Mono", "Liberation Mono", "D2Coding", monospace;
+         font-variant-ligatures:none; -webkit-text-size-adjust:100%; padding:var(--l) 3ch calc(3 * var(--l));
+         display:grid; grid-template-columns:60ch minmax(0,98ch); column-gap:6ch; align-items:start; }
+  .dim { color:var(--dim); }
+  a { color:var(--edit); text-underline-offset:2px; }
+  #ruler { position:absolute; visibility:hidden; white-space:pre; }
+  b, strong { font-weight:bold; } em { font-style:normal; text-decoration:underline; text-decoration-color:var(--dim); text-underline-offset:2px; }
+
+  /* left: the deck, framed in underscores and pipes */
+  .side { position:sticky; top:var(--l); }
+  .box { position:relative; max-width:60ch; padding:0 3ch; }
+  .bar { position:absolute; top:var(--l); bottom:0; width:1ch; overflow:hidden; overflow-wrap:anywhere; user-select:none; }
+  .bar.l { left:0; } .bar.r { right:0; }
+  .rule { height:var(--l); margin:0 -2ch; overflow:hidden; white-space:nowrap; user-select:none; }
+  .gap { height:var(--l); }
+  #now { white-space:pre; }
+  h1 { font:inherit; font-weight:bold; word-spacing:1ch; letter-spacing:.2ch; }
+  .kv { display:grid; grid-template-columns:auto 1fr; column-gap:1ch; }
+  .kw { font-weight:bold; }
+  .cmt { position:relative; padding-left:3ch; color:var(--dim); }
+  .cmt::before { content:"$$$$$$$$$$$$"; position:absolute; left:0; top:0; bottom:0; width:1ch; overflow:hidden; overflow-wrap:anywhere; }
+  .nav { display:grid; grid-template-columns:1fr auto; }
+  .nav a.kw { color:var(--ink); text-decoration:none; } .nav a.kw:hover { color:var(--edit); }
+  .card { display:grid; grid-template-columns:1ch 1fr; column-gap:2ch; }
+  .card::before { content:"$#"; color:var(--dim); }
+  a:focus-visible, summary:focus-visible, button:focus-visible { outline:0; background:var(--ink); color:#fff; }   /* reverse video */
+
+  /* right: output */
+  h2 { font:inherit; font-weight:bold; letter-spacing:1ch; word-spacing:1ch; margin-bottom:var(--l); }
+  section { margin-bottom:calc(2 * var(--l)); scroll-margin-top:var(--l); }
+  .text { max-width:90ch; } .text + .text { margin-top:var(--l); }
+  .sub { color:var(--dim); margin-bottom:var(--l); }
+
+  /* reel */
+  .reel video { display:block; width:100%; max-width:90ch; aspect-ratio:16/9; background:#000; object-fit:contain; }
+  .reel .ctl { display:flex; flex-wrap:wrap; justify-content:space-between; max-width:90ch; margin-top:var(--l); column-gap:3ch; }
+  button { font:inherit; color:var(--edit); background:none; border:0; cursor:pointer; padding:0; }
+  .reel .ctl button + button { margin-left:2ch; }
+
+  /* entries: date, leader dots, then what */
+  .entry { display:grid; grid-template-columns:16ch 1fr; max-width:90ch; }
+  .entry + .entry { margin-top:var(--l); }
+  .when { overflow:hidden; white-space:nowrap; margin-right:2ch; }
+  .when::after { content:" ................"; color:var(--dim); }
+  .where, .note { color:var(--dim); } .where a, .note a { color:var(--edit); }
+
+  /* numbered lists, counting down */
+  ol.pubs { list-style:none; max-width:90ch; }
+  ol.pubs li { counter-increment:pub -1; padding-left:5ch; position:relative; }
+  ol.pubs li::before { content:counter(pub) "."; color:var(--dim); position:absolute; left:0; top:0; }
+  ol.pubs li + li { margin-top:var(--l); }
+  .t { font-weight:bold; color:var(--ink); }
+  a.t { color:var(--edit); font-weight:bold; }
+  .ve { text-decoration:underline; text-decoration-color:var(--dim); text-underline-offset:2px; }
+  .meta { color:var(--dim); }
+  .badges { white-space:normal; }
+  .badge { white-space:nowrap; margin-right:1ch; }
+  .badge::before { content:"["; color:var(--dim); } .badge::after { content:"]"; color:var(--dim); }
+  .badge-q1, .badge-status { background:var(--ink); color:#fff; padding:0 1ch; }
+  .badge-q1::before, .badge-q1::after, .badge-status::before, .badge-status::after { content:""; }
+
+  details.fold + details.fold { margin-top:var(--l); }
+  summary { list-style:none; cursor:pointer; color:var(--edit); margin-bottom:var(--l); }
+  summary::-webkit-details-marker { display:none; }
+  summary::before { content:"[+] "; white-space:pre; } details[open] > summary::before { content:"[-] "; }
+  .count { color:var(--dim); } .count::before { content:" ... "; white-space:pre; }
+
+  /* contact: key, leaders, value */
+  .contact > * { display:grid; grid-template-columns:22ch 1fr; max-width:90ch; text-decoration:none; color:var(--ink); }
+  .contact .k { overflow:hidden; white-space:nowrap; margin-right:2ch; }
+  .contact .k::after { content:" ......................"; color:var(--dim); }
+  .contact a .v { color:var(--edit); text-decoration:underline; text-underline-offset:2px; }
+  #emailText .ch { display:inline-block; } #emailText .ch.is-home { color:var(--edit); }
+  #emailReveal { margin-left:2ch; }
+  .music-links { margin-top:var(--l); display:flex; flex-wrap:wrap; column-gap:3ch; }
+  .music-links a::before { content:"-> "; white-space:pre; color:var(--dim); }
+  .pick { color:var(--dim); }
+
+  .end { display:flex; flex-wrap:wrap; justify-content:space-between; max-width:90ch; } .end b { letter-spacing:1ch; word-spacing:2ch; }
+
+  @media (min-width:1700px) { body { font-size:16px; --l:21px; } }
+  @media (max-width:1240px) { body { font-size:13px; --l:18px; column-gap:4ch; grid-template-columns:58ch minmax(0,98ch); } }
+  @media (max-width:1060px) { body { display:block; max-width:96ch; font-size:14px; --l:19px; } .side { position:static; } main { margin-top:calc(2 * var(--l)); } }
+  @media (max-width:640px) {
+    body { font-size:12.5px; --l:18px; padding-inline:1.5ch; } .box { padding:0 2ch; } .rule { margin:0 -1ch; }
+    h2 { letter-spacing:.5ch; }
+    .entry { grid-template-columns:1fr; } .when::after { content:""; }
+    .contact > * { grid-template-columns:1fr; } .contact .k::after { content:""; } .contact .k { color:var(--dim); }
+    ol.pubs li { padding-left:4ch; }
+  }
+</style>
+</head>
+<body>
+<span id="ruler" aria-hidden="true"></span>
+
+<div class="side">
+  <p id="now"></p>
+  <div class="box">
+    <span class="bar l" aria-hidden="true"></span><span class="bar r" aria-hidden="true"></span>
+    <header>
+      <div class="rule" aria-hidden="true"></div>
+      <div class="gap"></div>
+      <h1>DAWON PARK, Ph.D.</h1>
+      <div class="gap"></div>
+      <p>InnoCORE Fellow &middot; KAIST</p>
+      <p>Department of Civil and Environmental Engineering</p>
+      <p><a href="https://brianpark93.github.io/">brianpark93.github.io</a></p>
+      <div class="rule" aria-hidden="true"></div>
+      <div class="gap"></div>
+      <div class="kv"><span>Papers : 24</span><span class="n dim" style="text-align:right">Talks : 26</span><span>Patents &amp; software : 8</span><span></span></div>
+      <div class="gap"></div>
+      <p>Research areas in this version:</p>
+      <p>&nbsp; finite element analysis</p>
+      <p>&nbsp; blast &amp; impact simulation</p>
+      <p>&nbsp; material modeling</p>
+      <p>&nbsp; SPH&ndash;FEM coupling</p>
+      <p>&nbsp; fragility assessment</p>
+      <p>&nbsp; surrogate modeling</p>
+      <div class="rule" aria-hidden="true"></div>
+    </header>
+    <div class="gap"></div>
+    <nav aria-label="Sections">
+      <p class="kw">*KEYWORD</p>
+      <p class="cmt">choose a card and the page follows</p>
+      <div class="nav">
+      <a class="kw" href="#about">*ABOUT</a><span></span>
+      <a class="kw" href="#position">*POSITION</a><span></span>
+      <a class="kw" href="#education">*EDUCATION</a><span></span>
+      <a class="kw" href="#publications">*PUBLICATIONS</a><span class="dim n">24</span>
+      <a class="kw" href="#conferences">*CONFERENCES</a><span class="dim n">26</span>
+      <a class="kw" href="#projects">*PROJECTS</a><span></span>
+      <a class="kw" href="#ip">*PATENTS_SOFTWARE</a><span class="dim n">8</span>
+      <a class="kw" href="#music">*MUSIC</a><span></span>
+      <a class="kw" href="#contact">*CONTACT</a><span></span>
+      </div>
+      <p class="kw">*INCLUDE</p>
+      <div class="card"><a href="../cv.pdf" target="_blank" rel="noopener noreferrer">curriculum_vitae.pdf</a></div>
+      <div class="card"><a href="https://scholar.google.com/citations?user=QxKS0CwAAAAJ" target="_blank" rel="noopener noreferrer">google_scholar</a></div>
+      <div class="card"><a href="https://orcid.org/0000-0001-7282-869X" target="_blank" rel="noopener noreferrer">orcid</a></div>
+      <p class="kw">*END</p>
+    </nav>
+    <div class="rule" aria-hidden="true"></div>
+  </div>
+</div>
+
+<main>
+  <section class="reel" aria-label="Research highlights">
+    <h2>Highlights</h2>
+    <video id="clip" muted playsinline autoplay preload="auto"></video>
+    <div class="ctl">
+      <span><b id="clipTitle"></b><br><span class="dim" id="clipNote"></span></span>
+      <span><button type="button" id="prev">[&lt; prev]</button><button type="button" id="next">[next &gt;]</button> <span class="dim" id="clipN"></span></span>
+    </div>
+  </section>
+
+  <section id="about">
+    <h2>About</h2>
+    <p class="text">I build high-fidelity numerical models of structures under extreme loads &mdash;
+        blast, debris flow, earthquake &mdash; and work on making those models
+        calibrate themselves. Most of my work lives where finite element analysis,
+        material modeling and machine learning meet.</p>
+  </section>
+
+  <section id="position">
+    <h2>Current position</h2>
+      <div class="entry">
+        <div class="when">2026 &mdash;</div>
+        <div class="what">
+          <strong>InnoCORE Fellow</strong>
+          <div class="where">
+            <a href="https://trax.kaist.ac.kr/" target="_blank" rel="noopener noreferrer">T&#8209;RAX (Transformative Railway with AX) Research Center</a>, InnoCORE Program<br>
+            Department of Civil and Environmental Engineering, KAIST
+          </div>
+          <div class="note">Advisor: <a href="https://aaml.kaist.ac.kr/people/professor" target="_blank" rel="noopener noreferrer">Jung-Wuk Hong</a></div>
+        </div>
+      </div>
+    
+  </section>
+  <section id="education">
+    <h2>Education</h2>
+      <div class="entry">
+        <div class="when">2021 &ndash; 2026</div>
+        <div class="what">
+          <strong>Ph.D., Civil and Environmental Engineering</strong>
+          <div class="where">KAIST</div>
+          <div class="note"><em>Numerical Study of Blast Responses in an RC Slab Using Continuous Surface Cap Model</em></div>
+        </div>
+      </div>
+      <div class="entry">
+        <div class="when">2019 &ndash; 2021</div>
+        <div class="what">
+          <strong>M.S., Civil and Environmental Engineering</strong>
+          <div class="where">KAIST</div>
+          <div class="note"><em>Numerical Analysis on Seismic Behavior of a Three-story Shear Wall Reinforced Concrete Structure</em></div>
+        </div>
+      </div>
+      <div class="entry">
+        <div class="when">2012 &ndash; 2019</div>
+        <div class="what">
+          <strong>B.S., Mechanical Engineering</strong>
+          <div class="where">POSTECH</div>
+          <div class="note">Military service: Republic of Korea Marine Corps, 2015&ndash;2017</div>
+        </div>
+      </div>
+    
+  </section>
+  <section id="publications">
+    <h2>Journal publications</h2>
+      <p class="sub">Quartile and impact factor are from the JCR of each paper&rsquo;s publication year.</p>
+      <!-- GEN:journal -->
+      <ol class="pubs" style="counter-reset: pub 25">
+        <li><span class="au"><b>D. Park</b>, H. Kim, and J.W. Hong</span>, <span class="t">Explainable AI Analysis of Multi-Stage Damage Descriptors for Debris Flow Impact on a Transmission Tower</span>, <span class="ve">Engineering Applications of Artificial Intelligence</span><span class="meta">.</span> <span class="badges"><span class="badge badge-status">In revision</span><span class="badge badge-q1" title="JCR 2025 &middot; 6/178 in Engineering, Multidisciplinary">JCR Q1, 96.9%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2025">IF 9.0</span></span></li>
+        <li><span class="au"><b>D. Park</b> and J.W. Hong</span>, <span class="t">Seismic Fragility of an L-shaped Unreinforced Masonry Wall via Incremental Dynamic Analysis and Continuous Damage Classification</span>, <span class="ve">Engineering Structures</span><span class="meta">.</span> <span class="badges"><span class="badge badge-status">In revision</span><span class="badge badge-q1" title="JCR 2025 &middot; 16/193 in Engineering, Civil">JCR Q1, 92.0%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2025">IF 7.6</span></span></li>
+        <li class="linked"><span class="au">T.H. Lee, Y. Lee, <b>D. Park</b>, Y. Choi, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.1016/j.advengsoft.2026.104315" target="_blank" rel="noopener noreferrer">ALE Simulation and Machine Learning Surrogate Modeling of Airborne Blast Loading from Cuboid Explosives</a>, <span class="ve">Advances in Engineering Software</span><span class="meta">, 223:104315, 2026.</span> <span class="badges"><span class="badge badge-q1" title="JCR 2025 &middot; 16/178 in Engineering, Multidisciplinary">JCR Q1, 91.3%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2025">IF 6.3</span></span></li>
+        <li class="linked"><span class="au"><b>D. Park</b>, H. Kim, M. Kim, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.1016/j.compstruc.2026.108260" target="_blank" rel="noopener noreferrer">AI Surrogate Model for Debris Flow Impact on a Transmission Tower Using SPH–FEM Simulations</a>, <span class="ve">Computers &amp; Structures</span><span class="meta">, 328:108260, 2026.</span> <span class="badges"><span class="badge badge-q1" title="JCR 2025 &middot; 28/193 in Engineering, Civil">JCR Q1, 85.8%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2025">IF 5.6</span></span></li>
+        <li class="linked"><span class="au"><b>D. Park</b>, S. Kim, H. Lee, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.1016/j.jobe.2026.116165" target="_blank" rel="noopener noreferrer">Experimental Assessment of the Dynamic Characteristics of Masonry Walls Under Incremental Shake-Table Loading</a>, <span class="ve">Journal of Building Engineering</span><span class="meta">, 125:116165, 2026.</span> <span class="badges"><span class="badge badge-q1" title="JCR 2025 &middot; 14/193 in Engineering, Civil">JCR Q1, 93.0%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2025">IF 8.1</span></span></li>
+        <li class="linked"><span class="au"><b>D. Park</b>, M. Kim, S. Kim, H. Lee, S. Jin, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.1016/j.enggeo.2026.109127" target="_blank" rel="noopener noreferrer">Multi-Metric Optimization of Mohr–Coulomb Parameters in SPH Granular Flow Simulation</a>, <span class="ve">Engineering Geology</span><span class="meta">, 374:109127, 2026.</span> <span class="badges"><span class="badge badge-q1" title="JCR 2025 &middot; 11/259 in Geosciences, Multidisciplinary">JCR Q1, 95.9%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2025">IF 10.3</span></span></li>
+        <li class="linked"><span class="au"><b>D. Park</b>, Y. Kim, H. Lee, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.1016/j.istruc.2026.113216" target="_blank" rel="noopener noreferrer">Novel Detonation-Location Mapping Method for Blast Damage Assessment with Application to a 2D Concrete Slab</a>, <span class="ve">Structures</span><span class="meta">, 94:113216, 2026.</span> <span class="badges"><span class="badge badge-q1" title="JCR 2025 &middot; 36/193 in Engineering, Civil">JCR Q1, 81.6%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2025">IF 4.9</span></span></li>
+        <li class="linked"><span class="au"><b>D. Park</b>, T.H. Lee, Y. Lee, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.1016/j.jobe.2026.115435" target="_blank" rel="noopener noreferrer">Numerical Study of RC Slab Failure Mechanisms Under Varying Blast Loads</a>, <span class="ve">Journal of Building Engineering</span><span class="meta">, 120:115435, 2026.</span> <span class="badges"><span class="badge badge-q1" title="JCR 2025 &middot; 14/193 in Engineering, Civil">JCR Q1, 93.0%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2025">IF 8.1</span></span></li>
+        <li class="linked"><span class="au"><b>D. Park</b> and J.W. Hong</span>, <a class="t" href="https://doi.org/10.1007/s00466-026-02836-0" target="_blank" rel="noopener noreferrer">Sensitivity of Blast Responses in a Reinforced Concrete Slab to Damage Evolution Parameters</a>, <span class="ve">Computational Mechanics</span><span class="meta">, 78(6):2121–2140, 2026.</span> <span class="badges"><span class="badge badge-q1" title="JCR 2025 &middot; 11/137 in Mathematics, Interdisciplinary Applications">JCR Q1, 92.3%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2025">IF 4.5</span></span></li>
+        <li class="linked"><span class="au">Y. Choi, <b>D. Park</b>, S. Kim, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.1002/eqe.70070" target="_blank" rel="noopener noreferrer">Geometric Limits for the Seismic Design of Unreinforced Masonry Fence Walls</a>, <span class="ve">Earthquake Engineering &amp; Structural Dynamics</span><span class="meta">, 55(1):130–149, 2025.</span> <span class="badges"><span class="badge badge-q1" title="JCR 2025 &middot; 36/193 in Engineering, Civil">JCR Q1, 81.6%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2025">IF 4.9</span></span></li>
+        <li class="linked"><span class="au"><b>D. Park</b>, W.M. Jang, E. Cheon, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.1016/j.rineng.2025.107183" target="_blank" rel="noopener noreferrer">Failure Analysis of a Transmission Tower by Non-Newtonian Debris Flow Impact with User-Defined SPH Particles and Finite Elements</a>, <span class="ve">Results in Engineering</span><span class="meta">, 28:107183, 2025.</span> <span class="badges"><span class="badge badge-q1" title="JCR 2025 &middot; 5/178 in Engineering, Multidisciplinary">JCR Q1, 97.5%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2025">IF 9.4</span></span></li>
+        <li class="linked"><span class="au"><b>D. Park</b>, Y.K. Hwang, S. Jin, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.1016/j.compstruc.2025.107961" target="_blank" rel="noopener noreferrer">Optimization of Rate-dependent Material Parameters for Accurate Blast Response Prediction in Reinforced Concrete Slabs</a>, <span class="ve">Computers &amp; Structures</span><span class="meta">, 318:107961, 2025.</span> <span class="badges"><span class="badge badge-q1" title="JCR 2025 &middot; 28/193 in Engineering, Civil">JCR Q1, 85.8%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2025">IF 5.6</span></span></li>
+        <li class="linked"><span class="au"><b>D. Park</b>, S. Kim, S. Jin, Y. Choi, H. Kim, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.1177/87552930251320413" target="_blank" rel="noopener noreferrer">Seismic Vulnerability Assessment of Leaning U-shaped Masonry Fence Walls</a>, <span class="ve">Earthquake Spectra</span><span class="meta">, 41(3):2177–2202, 2025.</span> <span class="badges"><span class="badge badge-q2" title="JCR 2025 &middot; 51/193 in Engineering, Civil">JCR Q2, 73.8%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2025">IF 3.9</span></span></li>
+        <li class="linked"><span class="au"><b>D. Park</b>, M. Kim, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.1016/j.engstruct.2025.121097" target="_blank" rel="noopener noreferrer">Sequential Failure-Based Fragility Assessment of a Transmission Tower under Debris Flows</a>, <span class="ve">Engineering Structures</span><span class="meta">, 343:121097, 2025.</span> <span class="badges"><span class="badge badge-q1" title="JCR 2025 &middot; 16/193 in Engineering, Civil">JCR Q1, 92.0%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2025">IF 7.6</span></span></li>
+        <li class="linked"><span class="au">H. Kim, Y. Choi, <b>D. Park</b>, M.K. Lee, G.J. Lee, B.H. Kim, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.1016/j.sna.2024.115031" target="_blank" rel="noopener noreferrer">Numerical Evaluation of Acoustic Emission (AE) Sensors by Lead-Zirconate-Titanate (PZT) Geometric Design</a>, <span class="ve">Sensors and Actuators A: Physical</span><span class="meta">, 366:115031, 2024.</span> <span class="badges"><span class="badge badge-q1" title="JCR 2024 &middot; 14/79 in Instruments &amp; Instrumentation">JCR Q1, 82.9%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2024">IF 4.9</span></span></li>
+        <li class="linked"><span class="au"><b>D. Park</b>, T.H. Lee, Y. Lee, Y. Choi, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.1016/j.jobe.2024.110603" target="_blank" rel="noopener noreferrer">Blast Simulations of a Reinforced Concrete Slab Using the Continuous Surface Cap Model (CSCM)</a>, <span class="ve">Journal of Building Engineering</span><span class="meta">, 96:110603, 2024.</span> <span class="badges"><span class="badge badge-q1" title="JCR 2024 &middot; 10/184 in Engineering, Civil">JCR Q1, 94.8%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2024">IF 7.4</span></span></li>
+        <li class="linked"><span class="au">Y. Choi, <b>D. Park</b>, S. Kim, S. Jin, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.1016/j.engstruct.2023.116989" target="_blank" rel="noopener noreferrer">Experimental and Numerical Analyses of Seismic Behaviors of L-shaped Unreinforced Masonry Walls</a>, <span class="ve">Engineering Structures</span><span class="meta">, 297:116989, 2023.</span> <span class="badges"><span class="badge badge-q1" title="JCR 2023 &middot; 18/182 in Engineering, Civil">JCR Q1, 90.4%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2023">IF 5.6</span></span></li>
+        <li class="linked"><span class="au">Y. Choi, <b>D. Park</b>, S. Kim, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.1007/s10518-023-01646-6" target="_blank" rel="noopener noreferrer">Investigation on the Behavior Factor of Leaning Masonry Wall Structures</a>, <span class="ve">Bulletin of Earthquake Engineering</span><span class="meta">, 21:2987–3009, 2023.</span> <span class="badges"><span class="badge badge-q1" title="JCR 2023 &middot; 50/254 in Geosciences, Multidisciplinary">JCR Q1, 80.5%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2023">IF 3.8</span></span></li>
+        <li class="linked"><span class="au">Y. Lee, T.H. Lee, <b>D. Park</b>, Y. Choi, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.7734/coseik.2023.36.6.355" target="_blank" rel="noopener noreferrer">Optimal Mesh Size in Three-dimensional Arbitrary Lagrangian-Eulerian Method of Free-air Explosions</a>, <span class="ve">Journal of Computational Structural Engineering Institute of Korea</span><span class="meta">, 2023.</span> <span class="badges"><span class="badge badge-kci">KCI</span></span></li>
+        <li class="linked"><span class="au">H. Chen, D. Cho, K. Ko, C. Qin, M. Kim, H. Zhang, J.H. Lee, E. Kim, <b>D. Park</b>, X. Shen, J. Yang, H. Ko, J.W. Hong, J.K. Kim, and S. Jeon</span>, <a class="t" href="https://doi.org/10.1021/acsnano.1c06403" target="_blank" rel="noopener noreferrer">Interdigitated 3D Heterogeneous Nanocomposites for High-Performance Mechanochromic Smart Membranes</a>, <span class="ve">ACS Nano</span><span class="meta">, 16:68–77, 2022.</span> <span class="badges"><span class="badge badge-q1" title="JCR 2022 &middot; 20/344 in Materials Science, Multidisciplinary">JCR Q1, 94.3%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2022">IF 17.1</span></span></li>
+        <li class="linked"><span class="au">Y. Choi, <b>D. Park</b>, S. Kim, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.1016/j.istruc.2022.09.120" target="_blank" rel="noopener noreferrer">Seismic Performance of Crack-damaged Masonry Wall Structures via Shaking Table Tests</a>, <span class="ve">Structures</span><span class="meta">, 45:2272–2291, 2022.</span> <span class="badges"><span class="badge badge-q2" title="JCR 2022 &middot; 38/139 in Engineering, Civil">JCR Q2, 73.0%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2022">IF 4.1</span></span></li>
+        <li class="linked"><span class="au"><b>D. Park</b>, Y. Choi, S. Kim, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.1016/j.engfailanal.2022.106832" target="_blank" rel="noopener noreferrer">Failure Analysis of a U-shaped Concrete-block Masonry Wall Structure via Shaking Table Tests</a>, <span class="ve">Engineering Failure Analysis</span><span class="meta">, 142:106832, 2022.</span> <span class="badges"><span class="badge badge-q1" title="JCR 2022 &middot; 7/32 in Materials Science, Characterization &amp; Testing">JCR Q1, 79.7%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2022">IF 4.0</span></span></li>
+        <li class="linked"><span class="au">G. Bae, G.M. Choi, C. Ahn, S.M. Kim, W. Kim, Y. Choi, <b>D. Park</b>, D. Jang, J.W. Hong, S.M. Han, B.S. Bae, and S. Jeon</span>, <a class="t" href="https://doi.org/10.1002/adfm.202010254" target="_blank" rel="noopener noreferrer">Flexible Protective Film: Ultrahard, Yet Flexible Hybrid Nanocomposite Reinforced by 3D Inorganic Nanoshell Structures</a>, <span class="ve">Advanced Functional Materials</span><span class="meta">, 31:2010254, 2021.</span> <span class="badges"><span class="badge badge-q1" title="JCR 2021 &middot; 17/345 in Materials Science, Multidisciplinary">JCR Q1, 95.2%</span><span class="badge badge-if" title="Journal Impact Factor, JCR 2021">IF 19.9</span></span></li>
+        <li class="linked"><span class="au"><b>D. Park</b>, Y. Choi, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.5000/eesk.2021.25.3.111" target="_blank" rel="noopener noreferrer">Numerical Study on Seismic Behavior of a Three-Story RC Shear Wall Structure</a>, <span class="ve">Journal of Earthquake Engineering Society of Korea</span><span class="meta">, 25(3):111–119, 2021.</span> <span class="badges"><span class="badge badge-kci">KCI</span></span></li>
+      </ol>
+      <!-- /GEN:journal -->
+    
+  </section>
+  <section id="conferences">
+    <h2>Conference presentations</h2>
+      <!-- GEN:conference -->
+      <details class="fold">
+        <summary>Conference presentations<span class="count">26</span></summary>
+        <ol class="pubs" style="counter-reset: pub 27">
+        <li><span class="au">Y. Kim, <b>D. Park</b>, and J.W. Hong</span>, <span class="t">Location-Dependent Damage Mapping and Fragility Analysis for Enhanced Blast Safety Assessment of 2D Concrete Slab</span>, <span class="ve">KSCM Conference 2026</span>, <span class="meta">Daejeon, Korea</span>, <span class="meta">2026</span>.</li>
+        <li><span class="au">H. Lee, <b>D. Park</b>, and J.W. Hong</span>, <span class="t">Optimization-driven Failure Analysis of Concrete Cylinders under Compression Using the Continuous Surface Cap Model</span>, <span class="ve">KSCM Conference 2026</span>, <span class="meta">Daejeon, Korea</span>, <span class="meta">2026</span>.</li>
+        <li><span class="au">M. Kim, <b>D. Park</b>, and J.W. Hong</span>, <span class="t">Simulations of Debris Flow Impact on a Transmission Tower Reinforced with a Wire System</span>, <span class="ve">COSEIK Academic Symposium</span>, <span class="meta">Busan, Korea</span>, <span class="meta">2025</span>.</li>
+        <li><span class="au">H. Lee, <b>D. Park</b>, and J.W. Hong</span>, <span class="t">Parametric Study on Cylindrical Concrete Compression Using the Continuous Surface Cap Model</span>, <span class="ve">The Thirty-sixth KKHTCNN Symposium on Civil Engineering</span>, <span class="meta">Hong Kong, China</span>, <span class="meta">2025</span>.</li>
+        <li><span class="au">T.H. Lee, <b>D. Park</b>, Y. Lee, and J.W. Hong</span>, <span class="t">Machine Learning-Based Surrogate Modeling of Blast Parameters for Cuboid Explosive Charges</span>, <span class="ve">The 4th International Conference on COMPSAFE2025</span>, <span class="meta">Kobe, Japan</span>, <span class="meta">2025</span>.</li>
+        <li><span class="au"><b>D. Park</b>, T.H. Lee, and J.W. Hong</span>, <span class="t">Blast Damage Mechanism of RC Slabs Using the Continuous Surface Cap Model (CSCM)</span>, <span class="ve">KSCE 2025 Convention</span>, <span class="meta">Osong, Korea</span>, <span class="meta">2025</span>.</li>
+        <li><span class="au">M. Kim, <b>D. Park</b>, and J.W. Hong</span>, <span class="t">Finite Element Analyses of a Transmission Tower Subjected to Debris Flow Impact</span>, <span class="ve">The Thirty-fifth KKHTCNN Symposium on Civil Engineering</span>, <span class="meta">Shanghai, China</span>, <span class="meta">2024</span>.</li>
+        <li><span class="au">M. Kim, W.M. Jang, <b>D. Park</b>, and J.W. Hong</span>, <span class="t">Fragility Analyses of Transmission Towers Under Debris Flows</span>, <span class="ve">KSCE 2024 Convention</span>, <span class="meta">Jeju, Korea</span>, <span class="meta">2024</span>.</li>
+        <li><span class="au">T.H. Lee, <b>D. Park</b>, Y. Choi, Y. Lee, and J.W. Hong</span>, <span class="t">Blast Responses of a Reinforced Concrete Slab Using the Arbitrary Lagrangian-Eulerian Method</span>, <span class="ve">The Fifteenth International Conference on Computational Structures Technology (CST)</span>, <span class="meta">Prague, Czech Republic</span>, <span class="meta">2024</span>.</li>
+        <li><span class="au">T.H. Lee, <b>D. Park</b>, Y. Lee, and J.W. Hong</span>, <span class="t">Machine Learning-Based Surrogate Model for Predicting Blast Parameters from Cuboid Charge</span>, <span class="ve">KSCM Conference 2024</span>, <span class="meta">Seoul, Korea</span>, <span class="meta">2024</span>.</li>
+        <li><span class="au"><b>D. Park</b>, T.H. Lee, Y. Lee, and J.W. Hong</span>, <span class="t">Failure Analyses of a Reinforced Concrete Slab Under Blast Loading</span>, <span class="ve">The Thirty-fifth KKHTCNN Symposium on Civil Engineering</span>, <span class="meta">Shanghai, China</span>, <span class="meta">2024</span>.</li>
+        <li><span class="au">H. Kim, Y. Choi, <b>D. Park</b>, M.K. Lee, G.J. Lee, B.H. Kim, and J.W. Hong</span>, <span class="t">High-fidelity Finite Element Model for Acoustic Emission Sensors</span>, <span class="ve">KSCM Conference 2023</span>, <span class="meta">Gangneung, Korea</span>, <span class="meta">2023</span>.</li>
+        <li><span class="au">H. Kim, <b>D. Park</b>, M.K. Lee, G.J. Lee, B.H. Kim, and J.W. Hong</span>, <span class="t">Numerical Analyses of Piezoelectric Element-based Stacked Accelerometers</span>, <span class="ve">COSEIK Academic Symposium</span>, <span class="meta">Chuncheon, Korea</span>, <span class="meta">2023</span>.</li>
+        <li><span class="au"><b>D. Park</b>, T.H. Lee, Y. Lee, Y. Choi, and J.W. Hong</span>, <span class="t">Numerical Analysis of a Reinforced Concrete Slab Subjected to Blast Loading</span>, <span class="ve">The Thirty-fourth KKHTCNN Symposium on Civil Engineering</span>, <span class="meta">Pattaya, Thailand</span>, <span class="meta">2023</span>.</li>
+        <li><span class="au"><b>D. Park</b>, Y. Choi, S. Kim, S. Jin, and J.W. Hong</span>, <span class="t">Numerical Model of a Masonry Wall Subjected to Earthquakes Using the Continuous Surface Cap Model (CSCM)</span>, <span class="ve">KSCE 2023 Convention</span>, <span class="meta">Yeosu, Korea</span>, <span class="meta">2023</span>.</li>
+        <li><span class="au">W.M. Jang, S. Kim, Y. Choi, <b>D. Park</b>, and J.W. Hong</span>, <span class="t">Signal Filter Design for Acceleration to Measure Displacements of Masonry Walls</span>, <span class="ve">The Thirty-third KKHTCNN Symposium on Civil Engineering</span>, <span class="meta">Queenstown, Singapore</span>, <span class="meta">2022</span>.</li>
+        <li><span class="au">H. Kim, <b>D. Park</b>, Y. Choi, and J.W. Hong</span>, <span class="t">Geometry Optimization of Resonance Acoustic Emission Sensors</span>, <span class="ve">The Thirty-third KKHTCNN Symposium on Civil Engineering</span>, <span class="meta">Queenstown, Singapore</span>, <span class="meta">2022</span>.</li>
+        <li><span class="au"><b>D. Park</b>, Y. Choi, S.E. Lee, B.H. Kim, G.J. Lee, M.K. Lee, and J.W. Hong</span>, <span class="t">Design Optimization of Acoustic Emission Sensor</span>, <span class="ve">KSCM Annual Conference</span>, <span class="meta">PyeongChang, Korea</span>, <span class="meta">2022</span>.</li>
+        <li><span class="au"><b>D. Park</b>, Y. Choi, S. Kim, and J.W. Hong</span>, <span class="t">Failure Analysis of a U-shaped Masonry Wall via Shaking Table Tests</span>, <span class="ve">The Thirty-third KKHTCNN Symposium on Civil Engineering</span>, <span class="meta">Queenstown, Singapore</span>, <span class="meta">2022</span>.</li>
+        <li><span class="au"><b>D. Park</b>, Y. Choi, S. Kim, and J.W. Hong</span>, <span class="t">Seismic Behavior and Analysis of a U-shaped Masonry Fence Wall</span>, <span class="ve">Earthquake Engineering Society of Korea (EESK) Annual Conference</span>, <span class="meta">2022</span>.</li>
+        <li><span class="au">Y.K. Hwang, <b>D. Park</b>, and J.W. Hong</span>, <span class="t">Fracture Analyses Using a Coupling Approach of Voronoi-Cell Lattice Model and Finite Element Method</span>, <span class="ve">SPIE Smart Structures/NDE Digital Forum</span>, <span class="meta">2021</span>.</li>
+        <li><span class="au"><b>D. Park</b>, Y. Choi, H.W. Jang, and J.W. Hong</span>, <span class="t">Seismic Assessment of Cracked Masonry Structures by Shaking Table Tests</span>, <span class="ve">SPIE Smart Structures/NDE Digital Forum</span>, <span class="meta">2021</span>.</li>
+        <li><span class="au"><b>D. Park</b>, Y. Choi, and J.W. Hong</span>, <span class="t">Seismic Response Analysis of a Three-Story RC Shear Wall Structure</span>, <span class="ve">Earthquake Engineering Society of Korea (EESK) Annual Conference</span>, <span class="meta">2021</span>.</li>
+        <li><span class="au">Y. Choi, <b>D. Park</b>, H.W. Jang, and J.W. Hong</span>, <span class="t">Seismic Performance Evaluation of Cracked Masonry Structures via Shaking Table Tests</span>, <span class="ve">Earthquake Engineering Society of Korea (EESK) Annual Conference</span>, <span class="meta">2020</span>.</li>
+        <li><span class="au"><b>D. Park</b>, Y. Choi, and J.W. Hong</span>, <span class="t">Evaluation of Floor Response Spectrum of RC Shear Wall Structure with High Fidelity FE Model</span>, <span class="ve">Earthquake Engineering Society of Korea (EESK) Annual Conference</span>, <span class="meta">2020</span>.</li>
+        <li><span class="au">H.W. Jang, Y. Choi, <b>D. Park</b>, and J.W. Hong</span>, <span class="t">Seismic Risk Analysis of Deteriorated Structures with High-Fidelity FEM Model</span>, <span class="ve">The Thirty-second KKHTCNN Symposium on Civil Engineering</span>, <span class="meta">Daejeon, Korea</span>, <span class="meta">2019</span>.</li>
+        </ol>
+      </details>
+      <!-- /GEN:conference -->
+    
+  </section>
+  <section id="projects">
+    <h2>Research projects</h2>
+      <div class="entry">
+        <div class="when">2026 &ndash; 2029</div>
+        <div class="what">
+          <strong>Development of AI-Based Automated Material Model Calibration and Structural Analysis Techniques for High-Fidelity Numerical Simulation</strong>
+          <div class="where">Principal Investigator</div>
+          <div class="note">Basic Research Program (Type B), National Research Foundation of Korea &middot; RS-2026-25558353</div>
+        </div>
+      </div>
+    
+  </section>
+  <section id="ip">
+    <h2>Patents &amp; software</h2>
+      <!-- GEN:ip -->
+      <details class="fold">
+        <summary>Patents<span class="count">4</span></summary>
+        <ol class="pubs" style="counter-reset: pub 5">
+        <li><span class="au">J.W. Hong, <b>D. Park</b>, M. Kim, and S. Kim</span>, <span class="t">Debris Flow Drop Test Apparatus</span>, <span class="ve">Korean Patent Application</span>, <span class="meta">10-2025-0085354</span>, <span class="meta">2025</span>.</li>
+        <li><span class="au">J.W. Hong, <b>D. Park</b>, and M. Kim</span>, <span class="t">Ground Support Structure for Transmission Tower</span>, <span class="ve">Korean Patent Application</span>, <span class="meta">10-2025-0153146</span>, <span class="meta">2025</span>.</li>
+        <li><span class="au">J.W. Hong, <b>D. Park</b>, and M. Kim</span>, <span class="t">Structural Monitoring System and Method Based on Risk Assessment</span>, <span class="ve">Korean Patent Application</span>, <span class="meta">10-2025-0160980</span>, <span class="meta">2025</span>.</li>
+        <li><span class="au">J.W. Hong, <b>D. Park</b>, M. Kim, and W. Jang</span>, <span class="t">Structural Reinforcement System for Transmission Towers and Construction Method Thereof</span>, <span class="ve">Korean Patent Application</span>, <span class="meta">10-2025-0001455</span>, <span class="meta">2025</span>.</li>
+        </ol>
+      </details>
+      <details class="fold">
+        <summary>Software registrations<span class="count">4</span></summary>
+        <ol class="pubs" style="counter-reset: pub 5">
+        <li><span class="au">J.W. Hong, Y. Choi, <b>D. Park</b>, S. Kim, S. Lee, S. Ok, D. Kim, and Y. Jeong</span>, <span class="t">Explosive Source Detection Model in Panoramic Images</span>, <span class="meta">Registration number: C-2022-015029, 30 March 2022</span>, <span class="meta">2022</span>.</li>
+        <li><span class="au">J.W. Hong, Y. Choi, <b>D. Park</b>, S. Kim, S. Lee, S. Ok, D. Kim, and Y. Jeong</span>, <span class="t">Gas Pipe Housing Detection Model in Panoramic Images</span>, <span class="meta">Registration number: C-2022-015030, 30 March 2022</span>, <span class="meta">2022</span>.</li>
+        <li><span class="au">J.W. Hong, Y. Choi, <b>D. Park</b>, S. Kim, S. Lee, S. Ok, D. Kim, and Y. Jeong</span>, <span class="t">Gas Tank Detection Model in Panoramic Images</span>, <span class="meta">Registration number: C-2022-015031, 30 March 2022</span>, <span class="meta">2022</span>.</li>
+        <li><span class="au">J.W. Hong, Y. Choi, <b>D. Park</b>, S. Kim, S. Lee, S. Ok, D. Kim, and Y. Jeong</span>, <span class="t">Outdoor Unit Detection Model in Panoramic Images</span>, <span class="meta">Registration number: C-2022-015032, 30 March 2022</span>, <span class="meta">2022</span>.</li>
+        </ol>
+      </details>
+      <!-- /GEN:ip -->
+    
+  </section>
+  <section id="music">
+    <h2>Original music</h2>
+      <p class="music-line">
+        Away from research I write and record as <strong>Ododox</strong> &mdash; four EPs since
+        2022: <em><a href="https://www.youtube.com/playlist?list=OLAK5uy_n3EmWSdjoR8T12Ej99Qab1rjDH_POzWYY"
+        target="_blank" rel="noopener noreferrer">Adolescence of Ododox music stuff</a></em>
+        <span class="pick">(1st, recommended)</span>, <em>Nevertimes you don&rsquo;t love</em>,
+        <em>Songs to be loved</em> and <em>life together</em>. Have a listen if you like.
+      </p>
+      <div class="music-links">
+        <a href="https://open.spotify.com/artist/6PBKvjFopp2vFcoLRHFRKC" target="_blank" rel="noopener noreferrer">Spotify</a>
+        <a href="https://music.apple.com/us/artist/ododox/1603030983" target="_blank" rel="noopener noreferrer">Apple Music</a>
+        <a href="https://www.youtube.com/channel/UCKKqQMbzWdZ6yWzCQ-2lsqw" target="_blank" rel="noopener noreferrer">YouTube</a>
+      </div>
+    
+  </section>
+  <section id="contact">
+    <h2>Contact</h2>
+      <div class="contact">
+        <span id="emailCard">
+          <span class="k">Email</span>
+          <span class="v"><span id="emailText"></span><button type="button" id="emailReveal">&larr; unscramble email</button></span>
+        </span>
+        <a href="../cv.pdf" target="_blank" rel="noopener noreferrer">
+          <span class="k">Curriculum vitae</span><!-- GEN:cv -->
+          <span class="v">PDF &middot; December 08, 2026</span>
+      <!-- /GEN:cv -->
+        </a>
+        <a href="https://scholar.google.com/citations?user=QxKS0CwAAAAJ" target="_blank" rel="noopener noreferrer">
+          <span class="k">Google Scholar</span><span class="v">Publications &amp; citations</span>
+        </a>
+        <a href="https://orcid.org/0000-0001-7282-869X" target="_blank" rel="noopener noreferrer">
+          <span class="k">ORCID</span><span class="v">0000-0001-7282-869X</span>
+        </a>
+        <span>
+          <span class="k">Scopus Author ID</span><span class="v">57222124730</span>
+        </span>
+      </div>
+    
+  </section>
+
+  <p class="end"><b>Normal termination</b><span class="dim">Updated December 08, 2026</span></p>
+</main>
+
+<script>
+var CLIPS = [
+  {
+    file:  'blast_0p8kg',
+    title: 'RC slab under close-in blast',
+    note:  'LS-DYNA · CSCM concrete · 0.8 kg TNT at 0.4 m standoff'
+  },
+  {
+    file:  'pier_speeds',
+    title: 'RC pier struck by a 2.2 t impactor',
+    note:  'LS-DYNA · 3.2, 6.1 and 9.1 m/s side by side'
+  },
+  {
+    file:  'tower_debris',
+    title: 'Debris flow impact on a 79 m lattice transmission tower',
+    note:  'LS-DYNA · SPH flow and von Mises stress in the lattice'
+  },
+  {
+    file:  'masonry_PGA066_edit',
+    title: 'Unreinforced masonry under El Centro 1940 NS',
+    note:  'LS-DYNA micro-model · CSCM mortar joints · PGA 0.66 g'
+  }
+];
+(function () {
+  var v = document.getElementById('clip'), i = Math.floor(Math.random() * CLIPS.length);
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(n) {
+    i = (n + CLIPS.length) % CLIPS.length;
+    var c = CLIPS[i];
+    v.src = '../media/' + c.file + '.mp4'; v.poster = '../media/' + c.file + '.jpg';
+    document.getElementById('clipTitle').textContent = c.title;
+    document.getElementById('clipNote').textContent = c.note;
+    document.getElementById('clipN').textContent = (i + 1) + '/' + CLIPS.length;
+    if (!calm) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  }
+  v.addEventListener('ended', function () { show(i + 1); });
+  document.getElementById('prev').onclick = function () { show(i - 1); };
+  document.getElementById('next').onclick = function () { show(i + 1); };
+  show(i);
+})();
+
+/* frame, ruler and the clock line, as in the estimator */
+(function () {
+  document.querySelectorAll('.rule').forEach(function (e) { e.textContent = '_'.repeat(160); });
+  document.querySelectorAll('.bar').forEach(function (e) { e.textContent = '|'.repeat(400); });
+  var d = new Date(), p = function (x) { return String(x).padStart(2, '0'); };
+  document.getElementById('now').textContent =
+    ' Date: ' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+    '      Time: ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+})();
+
+/* The address is held shuffled and is only put back together when the reader
+   asks, so it is never sitting in the markup for a harvester to lift. The
+   letters slide to their places rather than snapping, which is a FLIP: measure
+   where each one is, reorder them, measure again, then animate the difference
+   away. */
+(function () {
+  var SCRAMBLED = 'itrnap.c.aki3kbasakr9r@';
+  var ORDER = [2, 16, 1, 4, 18, 5, 20, 19, 17, 3, 8, 14, 10, 12, 0, 6, 15, 13, 21, 22, 9, 7, 11];
+
+  var text = document.getElementById('emailText');
+  var button = document.getElementById('emailReveal');
+  if (!text || !button) return;
+
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var spans = [];
+  for (var i = 0; i < SCRAMBLED.length; i++) {
+    var ch = document.createElement('span');
+    ch.className = 'ch';
+    ch.textContent = SCRAMBLED.charAt(i);
+    text.appendChild(ch);
+    spans.push(ch);
+  }
+
+  function link() {
+    var a = document.createElement('a');
+    a.href = 'mailto:' + spans.map(function (s) { return s.textContent; }).join('');
+    while (text.firstChild) a.appendChild(text.firstChild);
+    text.appendChild(a);
+  }
+
+  var done = false;
+  button.addEventListener('click', function () {
+    if (done) return;
+    done = true;
+    button.classList.add('is-going');
+
+    // where every letter starts
+    var from = spans.map(function (s) { return s.getBoundingClientRect().left; });
+
+    // put them in the right order
+    var target = [];
+    for (var i = 0; i < ORDER.length; i++) target[ORDER[i]] = spans[i];
+    target.forEach(function (s) { text.appendChild(s); });
+    spans = target;
+
+    if (calm) { button.remove(); link(); return; }
+
+    // where they ended up, then hold each one back where it was
+    var to = spans.map(function (s) { return s.getBoundingClientRect().left; });
+    spans.forEach(function (s, n) {
+      s.style.transition = 'none';
+      s.style.transform = 'translateX(' + (from[ORDER.indexOf(n)] - to[n]).toFixed(2) + 'px)';
+    });
+    void text.offsetWidth;
+
+    // and let them travel, left to right
+    var last = 0;
+    spans.forEach(function (s, n) {
+      var delay = n * 22;
+      last = Math.max(last, delay);
+      s.style.transition = 'transform .74s cubic-bezier(.2,.7,.2,1) ' + delay + 'ms, color .3s ease ' + delay + 'ms';
+      s.style.transform = 'translateX(0)';
+      s.classList.add('is-home');
+    });
+
+    setTimeout(function () {
+      button.remove();
+      spans.forEach(function (s) { s.style.transition = ''; s.style.transform = ''; });
+      link();
+    }, 740 + last + 60);
+  });
+})();
+</script>
+</body>
+</html>
