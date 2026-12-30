@@ -1158,3 +1158,16 @@ body { font-size: 15.6px; line-height: 1.75; font-variant-ligatures: none; }
           "Gungsuh", "궁서", "GungSeo", "Song Myung", monospace;
 }
 .hero h1 .ko { font-family: var(--ko); font-size: .56em; color: var(--ink-soft); }
+
+/* -------------------------- numbers on the title's first line, exactly */
+.pubs .t { margin: 0 0 2px; }
+.pubs li::before {
+  top: 15px;                    /* the li's own top padding */
+  font-size: inherit;           /* same size and line box as the title, */
+  line-height: inherit;         /* so the two share a baseline          */
+  font-weight: 400;
+}
+
+/* ------------------------------------ Q1 badge: light grey, not black */
+:root { --shade: #ececec; }
+.badge-q1 { background: var(--shade); color: var(--ink); border-color: var(--shade); }
