@@ -1150,8 +1150,9 @@ body { font-size: 15.6px; line-height: 1.75; font-variant-ligatures: none; }
 /* ------------------------------------------------------- Hangul: Gungsuh */
 :root {
   --ko: "Gungsuh", "궁서", "GungSeo", "궁서체", "Song Myung", serif;
-  --mono: "IBM Plex Mono", Consolas, Menlo, "DejaVu Sans Mono",
-          "Gungsuh", "궁서", "GungSeo", "Song Myung", monospace;
+  /* Gungsuh is for the Hangul name alone (--ko): left in this list it would
+     catch any symbol IBM Plex Mono lacks and set it in a brush face */
+  --mono: "IBM Plex Mono", Consolas, Menlo, "DejaVu Sans Mono", monospace;
 }
 .hero h1 .ko { font-family: var(--ko); font-size: .56em; color: var(--ink-soft); }
 
@@ -1167,3 +1168,11 @@ body { font-size: 15.6px; line-height: 1.75; font-variant-ligatures: none; }
 /* ------------------------------------ Q1 badge: light grey, not black */
 :root { --shade: #ececec; }
 .badge-q1 { background: var(--shade); color: var(--ink); border-color: var(--shade); }
+
+/* ------------------------------------------- symbols IBM Plex Mono has */
+/* Plex Mono (as Google Fonts serves it) has no U+2630, U+2011 or U+2190, so
+   the markup uses a plain hyphen kept on one line, a single guillemet, and
+   the same [+]/[-] as the folds for the contents toggle. */
+.nobr { white-space: nowrap; }
+.pad__toggle::before { content: "[+] "; white-space: pre; }
+.pad__toggle[aria-expanded="true"]::before { content: "[-] "; }
