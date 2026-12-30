@@ -2,179 +2,100 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Dawon Park (design preview)</title>
-<style>
-  /* Text only: one monospace font on a grid of 1ch by --l, after explicit-sim-cost-estimator. */
-  :root { --l:19px; --ink:#111; --dim:#606060; --edit:#0a3fb0; --field:#eef2fb; color-scheme:light; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  html { scroll-behavior:smooth; }
-  body { background:#fff; color:var(--ink); font:14px/var(--l) Consolas, Menlo, "DejaVu Sans Mono", "Liberation Mono", "D2Coding", monospace;
-         font-variant-ligatures:none; -webkit-text-size-adjust:100%; padding:var(--l) 3ch calc(3 * var(--l));
-         display:grid; grid-template-columns:60ch minmax(0,98ch); column-gap:6ch; align-items:start; }
-  .dim { color:var(--dim); }
-  a { color:var(--edit); text-underline-offset:2px; }
-  #ruler { position:absolute; visibility:hidden; white-space:pre; }
-  b, strong { font-weight:bold; } em { font-style:normal; text-decoration:underline; text-decoration-color:var(--dim); text-underline-offset:2px; }
-
-  /* left: the deck, framed in underscores and pipes */
-  .side { position:sticky; top:var(--l); }
-  .box { position:relative; max-width:60ch; padding:0 3ch; }
-  .bar { position:absolute; top:var(--l); bottom:0; width:1ch; overflow:hidden; overflow-wrap:anywhere; user-select:none; }
-  .bar.l { left:0; } .bar.r { right:0; }
-  .rule { height:var(--l); margin:0 -2ch; overflow:hidden; white-space:nowrap; user-select:none; }
-  .gap { height:var(--l); }
-  #now { white-space:pre; }
-  h1 { font:inherit; font-weight:bold; word-spacing:1ch; letter-spacing:.2ch; }
-  .kv { display:grid; grid-template-columns:auto 1fr; column-gap:1ch; }
-  .kw { font-weight:bold; }
-  .cmt { position:relative; padding-left:3ch; color:var(--dim); }
-  .cmt::before { content:"$$$$$$$$$$$$"; position:absolute; left:0; top:0; bottom:0; width:1ch; overflow:hidden; overflow-wrap:anywhere; }
-  .nav { display:grid; grid-template-columns:1fr auto; }
-  .nav a.kw { color:var(--ink); text-decoration:none; } .nav a.kw:hover { color:var(--edit); }
-  .card { display:grid; grid-template-columns:1ch 1fr; column-gap:2ch; }
-  .card::before { content:"$#"; color:var(--dim); }
-  a:focus-visible, summary:focus-visible, button:focus-visible { outline:0; background:var(--ink); color:#fff; }   /* reverse video */
-
-  /* right: output */
-  h2 { font:inherit; font-weight:bold; letter-spacing:1ch; word-spacing:1ch; margin-bottom:var(--l); }
-  section { margin-bottom:calc(2 * var(--l)); scroll-margin-top:var(--l); }
-  .text { max-width:90ch; } .text + .text { margin-top:var(--l); }
-  .sub { color:var(--dim); margin-bottom:var(--l); }
-
-  /* reel */
-  .reel video { display:block; width:100%; max-width:90ch; aspect-ratio:16/9; background:#000; object-fit:contain; }
-  .reel .ctl { display:flex; flex-wrap:wrap; justify-content:space-between; max-width:90ch; margin-top:var(--l); column-gap:3ch; }
-  button { font:inherit; color:var(--edit); background:none; border:0; cursor:pointer; padding:0; }
-  .reel .ctl button + button { margin-left:2ch; }
-
-  /* entries: date, leader dots, then what */
-  .entry { display:grid; grid-template-columns:16ch 1fr; max-width:90ch; }
-  .entry + .entry { margin-top:var(--l); }
-  .when { overflow:hidden; white-space:nowrap; margin-right:2ch; }
-  .when::after { content:" ................"; color:var(--dim); }
-  .where, .note { color:var(--dim); } .where a, .note a { color:var(--edit); }
-
-  /* numbered lists, counting down */
-  ol.pubs { list-style:none; max-width:90ch; }
-  ol.pubs li { counter-increment:pub -1; padding-left:5ch; position:relative; }
-  ol.pubs li::before { content:counter(pub) "."; color:var(--dim); position:absolute; left:0; top:0; }
-  ol.pubs li + li { margin-top:var(--l); }
-  .t { font-weight:bold; color:var(--ink); }
-  a.t { color:var(--edit); font-weight:bold; }
-  .ve { text-decoration:underline; text-decoration-color:var(--dim); text-underline-offset:2px; }
-  .meta { color:var(--dim); }
-  .badges { white-space:normal; }
-  .badge { white-space:nowrap; margin-right:1ch; }
-  .badge::before { content:"["; color:var(--dim); } .badge::after { content:"]"; color:var(--dim); }
-  .badge-q1, .badge-status { background:var(--ink); color:#fff; padding:0 1ch; }
-  .badge-q1::before, .badge-q1::after, .badge-status::before, .badge-status::after { content:""; }
-
-  details.fold + details.fold { margin-top:var(--l); }
-  summary { list-style:none; cursor:pointer; color:var(--edit); margin-bottom:var(--l); }
-  summary::-webkit-details-marker { display:none; }
-  summary::before { content:"[+] "; white-space:pre; } details[open] > summary::before { content:"[-] "; }
-  .count { color:var(--dim); } .count::before { content:" ... "; white-space:pre; }
-
-  /* contact: key, leaders, value */
-  .contact > * { display:grid; grid-template-columns:22ch 1fr; max-width:90ch; text-decoration:none; color:var(--ink); }
-  .contact .k { overflow:hidden; white-space:nowrap; margin-right:2ch; }
-  .contact .k::after { content:" ......................"; color:var(--dim); }
-  .contact a .v { color:var(--edit); text-decoration:underline; text-underline-offset:2px; }
-  #emailText .ch { display:inline-block; } #emailText .ch.is-home { color:var(--edit); }
-  #emailReveal { margin-left:2ch; }
-  .music-links { margin-top:var(--l); display:flex; flex-wrap:wrap; column-gap:3ch; }
-  .music-links a::before { content:"-> "; white-space:pre; color:var(--dim); }
-  .pick { color:var(--dim); }
-
-  .end { display:flex; flex-wrap:wrap; justify-content:space-between; max-width:90ch; } .end b { letter-spacing:1ch; word-spacing:2ch; }
-
-  @media (min-width:1700px) { body { font-size:16px; --l:21px; } }
-  @media (max-width:1240px) { body { font-size:13px; --l:18px; column-gap:4ch; grid-template-columns:58ch minmax(0,98ch); } }
-  @media (max-width:1060px) { body { display:block; max-width:96ch; font-size:14px; --l:19px; } .side { position:static; } main { margin-top:calc(2 * var(--l)); } }
-  @media (max-width:640px) {
-    body { font-size:12.5px; --l:18px; padding-inline:1.5ch; } .box { padding:0 2ch; } .rule { margin:0 -1ch; }
-    h2 { letter-spacing:.5ch; }
-    .entry { grid-template-columns:1fr; } .when::after { content:""; }
-    .contact > * { grid-template-columns:1fr; } .contact .k::after { content:""; } .contact .k { color:var(--dim); }
-    ol.pubs li { padding-left:4ch; }
-  }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>(preview) Dawon Park — Computational Mechanics, KAIST</title>
+<meta name="description" content="Dawon Park, InnoCORE Fellow at KAIST. Finite element analysis, blast and impact simulation, material modeling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<span id="ruler" aria-hidden="true"></span>
 
-<div class="side">
-  <p id="now"></p>
-  <div class="box">
-    <span class="bar l" aria-hidden="true"></span><span class="bar r" aria-hidden="true"></span>
-    <header>
-      <div class="rule" aria-hidden="true"></div>
-      <div class="gap"></div>
-      <h1>DAWON PARK, Ph.D.</h1>
-      <div class="gap"></div>
-      <p>InnoCORE Fellow &middot; KAIST</p>
-      <p>Department of Civil and Environmental Engineering</p>
-      <p><a href="https://brianpark93.github.io/">brianpark93.github.io</a></p>
-      <div class="rule" aria-hidden="true"></div>
-      <div class="gap"></div>
-      <div class="kv"><span>Papers : 24</span><span class="n dim" style="text-align:right">Talks : 26</span><span>Patents &amp; software : 8</span><span></span></div>
-      <div class="gap"></div>
-      <p>Research areas in this version:</p>
-      <p>&nbsp; finite element analysis</p>
-      <p>&nbsp; blast &amp; impact simulation</p>
-      <p>&nbsp; material modeling</p>
-      <p>&nbsp; SPH&ndash;FEM coupling</p>
-      <p>&nbsp; fragility assessment</p>
-      <p>&nbsp; surrogate modeling</p>
-      <div class="rule" aria-hidden="true"></div>
-    </header>
-    <div class="gap"></div>
-    <nav aria-label="Sections">
-      <p class="kw">*KEYWORD</p>
-      <p class="cmt">choose a card and the page follows</p>
-      <div class="nav">
-      <a class="kw" href="#about">*ABOUT</a><span></span>
-      <a class="kw" href="#position">*POSITION</a><span></span>
-      <a class="kw" href="#education">*EDUCATION</a><span></span>
-      <a class="kw" href="#publications">*PUBLICATIONS</a><span class="dim n">24</span>
-      <a class="kw" href="#conferences">*CONFERENCES</a><span class="dim n">26</span>
-      <a class="kw" href="#projects">*PROJECTS</a><span></span>
-      <a class="kw" href="#ip">*PATENTS_SOFTWARE</a><span class="dim n">8</span>
-      <a class="kw" href="#music">*MUSIC</a><span></span>
-      <a class="kw" href="#contact">*CONTACT</a><span></span>
-      </div>
-      <p class="kw">*INCLUDE</p>
-      <div class="card"><a href="../cv.pdf" target="_blank" rel="noopener noreferrer">curriculum_vitae.pdf</a></div>
-      <div class="card"><a href="https://scholar.google.com/citations?user=QxKS0CwAAAAJ" target="_blank" rel="noopener noreferrer">google_scholar</a></div>
-      <div class="card"><a href="https://orcid.org/0000-0001-7282-869X" target="_blank" rel="noopener noreferrer">orcid</a></div>
-      <p class="kw">*END</p>
-    </nav>
-    <div class="rule" aria-hidden="true"></div>
-  </div>
-</div>
+<div class="grid" aria-hidden="true"></div>
 
-<main>
-  <section class="reel" aria-label="Research highlights">
-    <h2>Highlights</h2>
-    <video id="clip" muted playsinline autoplay preload="auto"></video>
-    <div class="ctl">
-      <span><b id="clipTitle"></b><br><span class="dim" id="clipNote"></span></span>
-      <span><button type="button" id="prev">[&lt; prev]</button><button type="button" id="next">[next &gt;]</button> <span class="dim" id="clipN"></span></span>
+<!-- ============================================================== stage -->
+<section class="stage" id="stage" aria-label="Research highlights">
+  <div class="stage__inner">
+    <button class="stage__nav stage__nav--prev" type="button" aria-label="Previous clip">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>
+    </button>
+
+    <div class="stage__frame">
+      <div class="stage__media" id="stageMedia"></div>
     </div>
-  </section>
 
-  <section id="about">
-    <h2>About</h2>
-    <p class="text">I build high-fidelity numerical models of structures under extreme loads &mdash;
+    <button class="stage__nav stage__nav--next" type="button" aria-label="Next clip">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg>
+    </button>
+  </div>
+
+  <div class="stage__foot">
+    <div class="stage__dots" id="stageDots" role="tablist" aria-label="Choose clip"></div>
+    <a class="stage__scroll" href="#about">
+      <span>scroll</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </a>
+  </div>
+</section>
+
+<div class="shell">
+
+  <!-- ============================================================ notepad -->
+  <aside class="pad">
+    <div class="pad__bind" aria-hidden="true"></div>
+    <div class="pad__sheet">
+      <p class="pad__name">Dawon Park, Ph.D.<small>KAIST &middot; Civil &amp; Env. Eng.</small></p>
+
+      <button class="pad__toggle" type="button" aria-expanded="false" aria-controls="pad-nav">&#9776; contents</button>
+
+      <nav id="pad-nav" aria-label="Sections">
+        <a href="#about">about</a>
+        <a href="#position">position</a>
+        <a href="#education">education</a>
+        <a href="#publications">publications <span class="n">24</span></a>
+        <a href="#conferences">conferences <span class="n">26</span></a>
+        <a href="#projects">projects</a>
+        <a href="#ip">patents &amp; software <span class="n">8</span></a>
+        <a href="#music">music</a>
+        <a href="#contact">contact</a>
+      </nav>
+
+      <p class="pad__foot">
+        <a href="../cv.pdf" target="_blank" rel="noopener noreferrer">&#8595; curriculum vitae</a><br>
+        <a href="https://scholar.google.com/citations?user=QxKS0CwAAAAJ" target="_blank" rel="noopener noreferrer">google scholar</a><br>
+        <a href="https://orcid.org/0000-0001-7282-869X" target="_blank" rel="noopener noreferrer">orcid</a>
+      </p>
+    </div>
+  </aside>
+
+  <!-- =============================================================== main -->
+  <main>
+
+    <header class="hero" id="about">
+      <h1>Dawon Park<span class="ko">박다원</span></h1>
+      <p class="role">InnoCORE Fellow &middot; KAIST</p>
+      <p class="lede">
+        I build high-fidelity numerical models of structures under extreme loads &mdash;
         blast, debris flow, earthquake &mdash; and work on making those models
         calibrate themselves. Most of my work lives where finite element analysis,
-        material modeling and machine learning meet.</p>
-  </section>
+        material modeling and machine learning meet.
+      </p>
+      <ul class="tags">
+        <li>finite element analysis</li>
+        <li>blast &amp; impact simulation</li>
+        <li>material modeling</li>
+        <li>SPH&ndash;FEM coupling</li>
+        <li>fragility assessment</li>
+        <li>surrogate modeling</li>
+      </ul>
+    </header>
 
-  <section id="position">
-    <h2>Current position</h2>
+    <section class="card" id="position">
+      <h2>Current position</h2>
       <div class="entry">
         <div class="when">2026 &mdash;</div>
         <div class="what">
@@ -186,10 +107,10 @@
           <div class="note">Advisor: <a href="https://aaml.kaist.ac.kr/people/professor" target="_blank" rel="noopener noreferrer">Jung-Wuk Hong</a></div>
         </div>
       </div>
-    
-  </section>
-  <section id="education">
-    <h2>Education</h2>
+    </section>
+
+    <section class="card" id="education">
+      <h2>Education</h2>
       <div class="entry">
         <div class="when">2021 &ndash; 2026</div>
         <div class="what">
@@ -214,10 +135,10 @@
           <div class="note">Military service: Republic of Korea Marine Corps, 2015&ndash;2017</div>
         </div>
       </div>
-    
-  </section>
-  <section id="publications">
-    <h2>Journal publications</h2>
+    </section>
+
+    <section class="card" id="publications">
+      <h2>Journal publications</h2>
       <p class="sub">Quartile and impact factor are from the JCR of each paper&rsquo;s publication year.</p>
       <!-- GEN:journal -->
       <ol class="pubs" style="counter-reset: pub 25">
@@ -247,10 +168,10 @@
         <li class="linked"><span class="au"><b>D. Park</b>, Y. Choi, and J.W. Hong</span>, <a class="t" href="https://doi.org/10.5000/eesk.2021.25.3.111" target="_blank" rel="noopener noreferrer">Numerical Study on Seismic Behavior of a Three-Story RC Shear Wall Structure</a>, <span class="ve">Journal of Earthquake Engineering Society of Korea</span><span class="meta">, 25(3):111–119, 2021.</span> <span class="badges"><span class="badge badge-kci">KCI</span></span></li>
       </ol>
       <!-- /GEN:journal -->
-    
-  </section>
-  <section id="conferences">
-    <h2>Conference presentations</h2>
+    </section>
+
+    <section class="card" id="conferences">
+      <h2>Conference presentations</h2>
       <!-- GEN:conference -->
       <details class="fold">
         <summary>Conference presentations<span class="count">26</span></summary>
@@ -284,10 +205,10 @@
         </ol>
       </details>
       <!-- /GEN:conference -->
-    
-  </section>
-  <section id="projects">
-    <h2>Research projects</h2>
+    </section>
+
+    <section class="card" id="projects">
+      <h2>Research projects</h2>
       <div class="entry">
         <div class="when">2026 &ndash; 2029</div>
         <div class="what">
@@ -296,10 +217,10 @@
           <div class="note">Basic Research Program (Type B), National Research Foundation of Korea &middot; RS-2026-25558353</div>
         </div>
       </div>
-    
-  </section>
-  <section id="ip">
-    <h2>Patents &amp; software</h2>
+    </section>
+
+    <section class="card" id="ip">
+      <h2>Patents &amp; software</h2>
       <!-- GEN:ip -->
       <details class="fold">
         <summary>Patents<span class="count">4</span></summary>
@@ -320,10 +241,10 @@
         </ol>
       </details>
       <!-- /GEN:ip -->
-    
-  </section>
-  <section id="music">
-    <h2>Original music</h2>
+    </section>
+
+    <section class="card" id="music">
+      <h2>Original music</h2>
       <p class="music-line">
         Away from research I write and record as <strong>Ododox</strong> &mdash; four EPs since
         2022: <em><a href="https://www.youtube.com/playlist?list=OLAK5uy_n3EmWSdjoR8T12Ej99Qab1rjDH_POzWYY"
@@ -332,14 +253,20 @@
         <em>Songs to be loved</em> and <em>life together</em>. Have a listen if you like.
       </p>
       <div class="music-links">
-        <a href="https://open.spotify.com/artist/6PBKvjFopp2vFcoLRHFRKC" target="_blank" rel="noopener noreferrer">Spotify</a>
-        <a href="https://music.apple.com/us/artist/ododox/1603030983" target="_blank" rel="noopener noreferrer">Apple Music</a>
-        <a href="https://www.youtube.com/channel/UCKKqQMbzWdZ6yWzCQ-2lsqw" target="_blank" rel="noopener noreferrer">YouTube</a>
+        <a href="https://open.spotify.com/artist/6PBKvjFopp2vFcoLRHFRKC" target="_blank" rel="noopener noreferrer" aria-label="Spotify" title="Spotify">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.48.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+        </a>
+        <a href="https://music.apple.com/us/artist/ododox/1603030983" target="_blank" rel="noopener noreferrer" aria-label="Apple Music" title="Apple Music">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+        </a>
+        <a href="https://www.youtube.com/channel/UCKKqQMbzWdZ6yWzCQ-2lsqw" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        </a>
       </div>
-    
-  </section>
-  <section id="contact">
-    <h2>Contact</h2>
+    </section>
+
+    <section class="card" id="contact">
+      <h2>Contact</h2>
       <div class="contact">
         <span id="emailCard">
           <span class="k">Email</span>
@@ -360,13 +287,27 @@
           <span class="k">Scopus Author ID</span><span class="v">57222124730</span>
         </span>
       </div>
-    
-  </section>
+    </section>
 
-  <p class="end"><b>Normal termination</b><span class="dim">Updated December 08, 2026</span></p>
-</main>
+    <footer class="foot">
+      <span>Dawon Park &middot; KAIST</span>
+      <span><!-- GEN:updated -->
+      Updated December 08, 2026
+      <!-- /GEN:updated --></span>
+    </footer>
+
+  </main>
+</div>
 
 <script>
+/* ---------------------------------------------------------------------------
+   Stage: the reel of simulation clips at the top of the page.
+
+   Edit CLIPS to add, remove or re-label a clip -- nothing else needs changing.
+   Encode new ones the way the existing four were:
+     ffmpeg -i in.mp4 -vf "scale='min(1000,iw)':-2" -c:v libx264 -crf 27             -pix_fmt yuv420p -an -movflags +faststart media/out.mp4
+     ffmpeg -ss 0.3 -i media/out.mp4 -frames:v 1 media/out.jpg
+   --------------------------------------------------------------------------- */
 var CLIPS = [
   {
     file:  'blast_0p8kg',
@@ -389,34 +330,211 @@ var CLIPS = [
     note:  'LS-DYNA micro-model · CSCM mortar joints · PGA 0.66 g'
   }
 ];
+
 (function () {
-  var v = document.getElementById('clip'), i = Math.floor(Math.random() * CLIPS.length);
-  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function show(n) {
-    i = (n + CLIPS.length) % CLIPS.length;
-    var c = CLIPS[i];
-    v.src = '../media/' + c.file + '.mp4'; v.poster = '../media/' + c.file + '.jpg';
-    document.getElementById('clipTitle').textContent = c.title;
-    document.getElementById('clipNote').textContent = c.note;
-    document.getElementById('clipN').textContent = (i + 1) + '/' + CLIPS.length;
-    if (!calm) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  var media   = document.getElementById('stageMedia');
+  var dots    = document.getElementById('stageDots');
+  var stage   = document.getElementById('stage');
+  if (!media || !CLIPS.length) return;
+
+  var calm  = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var count = CLIPS.length;
+  var index = Math.floor(Math.random() * count);   // a different one each visit
+  var slides = [];
+
+  // build every clip once; they stay in the DOM and are moved around
+  CLIPS.forEach(function (clip, n) {
+    var fig = document.createElement('figure');
+    fig.className = 'stage__slide';
+
+    var video = document.createElement('video');
+    video.src = '../media/' + clip.file + '.mp4';
+    video.poster = '../media/' + clip.file + '.jpg';
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = n === index ? 'auto' : 'metadata';
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+
+    // when a clip runs out the reel moves on by itself, the same way the
+    // arrows move it; the guard keeps a clip that ended off-stage from
+    // hijacking whatever is playing now
+    video.addEventListener('ended', function () {
+      if (slides[index] && slides[index].video === video) go(index + 1);
+    });
+
+    fig.appendChild(video);
+    fig.addEventListener('click', function () { if (n !== index) go(n); });
+    media.appendChild(fig);
+    slides.push({ fig: fig, video: video });
+
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-label', clip.title);
+    b.addEventListener('click', function () { go(n); });
+    dots.appendChild(b);
+  });
+
+  // how far apart the slides sit: enough that a neighbour shows at the edge
+  // without crowding the middle one
+  function step() {
+    // spread across the whole window: the neighbours reach the edges and are
+    // faded out there rather than sitting politely inside a column
+    var w = slides[index].fig.offsetWidth || media.offsetWidth * 0.6;
+    return Math.max(w * 0.6, media.offsetWidth * 0.53);
   }
-  v.addEventListener('ended', function () { show(i + 1); });
-  document.getElementById('prev').onclick = function () { show(i - 1); };
-  document.getElementById('next').onclick = function () { show(i + 1); };
-  show(i);
+
+  function layout(instant, restart) {
+    var d = step();
+    slides.forEach(function (s, n) {
+      var rel = n - index;
+      if (rel >  count / 2) rel -= count;     // wrap to the shorter way round
+      if (rel < -count / 2) rel += count;
+      var far = Math.abs(rel) > 1;
+
+      // A slide that wraps from one end of the reel to the other would streak
+      // across the screen if it animated. It is moved with the transition off
+      // and, because with a short reel it may be in plain sight at both ends,
+      // faded back in at its new place instead of appearing to jump.
+      var jumped = instant === true ||
+        (s.rel !== undefined && Math.abs(rel - s.rel) > 1.01);
+      s.rel = rel;
+
+      var opacity = rel === 0 ? '1' : (far ? '0' : '0.42');
+      var transform =
+        'translate(calc(-50% + ' + (rel * d).toFixed(1) + 'px), -50%)' +
+        ' scale(' + (rel === 0 ? 1 : 0.82) + ')';
+
+      s.fig.dataset.rel = rel;
+      s.fig.classList.toggle('is-far', far);
+      s.fig.style.zIndex = String(10 - Math.abs(rel));
+      s.fig.style.filter = rel === 0 ? 'none' : 'saturate(.55)';
+
+      if (jumped) {
+        s.fig.style.transition = 'none';
+        s.fig.style.opacity = '0';
+        s.fig.style.transform = transform;
+        void s.fig.offsetWidth;            // commit, then hand the easing back
+        s.fig.style.transition = '';
+        s.fig.style.opacity = opacity;     // fades in where it landed
+      } else {
+        s.fig.style.transform = transform;
+        s.fig.style.opacity = opacity;
+      }
+
+      if (rel === 0) {
+        s.video.preload = 'auto';
+        if (restart !== false) rewind(s.video);
+        if (!calm) { var pl = s.video.play(); if (pl && pl.catch) pl.catch(function () {}); }
+      } else {
+        s.video.pause();
+      }
+    });
+
+    Array.prototype.forEach.call(dots.children, function (b, n) {
+      b.setAttribute('aria-selected', String(n === index));
+    });
+  }
+
+  // a clip always plays from the top when it is brought to the middle
+  function rewind(video) {
+    try {
+      if (video.readyState >= 1) video.currentTime = 0;
+      else video.addEventListener('loadedmetadata', function () {
+        try { video.currentTime = 0; } catch (e) {}
+      }, { once: true });
+    } catch (e) {}
+  }
+
+  function go(i) {
+    index = (i + count) % count;
+    layout(false, true);
+  }
+
+  var prev = document.querySelector('.stage__nav--prev');
+  var next = document.querySelector('.stage__nav--next');
+  if (prev) prev.addEventListener('click', function () { go(index - 1); });
+  if (next) next.addEventListener('click', function () { go(index + 1); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowLeft')  go(index - 1);
+    if (e.key === 'ArrowRight') go(index + 1);
+  });
+
+  // swipe on touch
+  var x0 = null;
+  media.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  media.addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 45) go(index + (dx < 0 ? 1 : -1));
+    x0 = null;
+  }, { passive: true });
+
+  layout(true, true);
+  // the widths are only known once the first frames are in
+  slides.forEach(function (s) {
+    s.video.addEventListener('loadedmetadata', function () { layout(false, false); }, { once: true });
+  });
+  var raf = null;
+  window.addEventListener('resize', function () {
+    if (raf === null) raf = requestAnimationFrame(function () { raf = null; layout(false, false); });
+  });
+
+  // the notepad is fixed, so keep it out of the way until the stage is passed
+  if (stage && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      document.body.classList.toggle('past-stage', !entries[0].isIntersecting);
+    }, { rootMargin: '-45% 0px 0px 0px' }).observe(stage);
+  } else {
+    document.body.classList.add('past-stage');
+  }
 })();
 
-/* frame, ruler and the clock line, as in the estimator */
 (function () {
-  document.querySelectorAll('.rule').forEach(function (e) { e.textContent = '_'.repeat(160); });
-  document.querySelectorAll('.bar').forEach(function (e) { e.textContent = '|'.repeat(400); });
-  var d = new Date(), p = function (x) { return String(x).padStart(2, '0'); };
-  document.getElementById('now').textContent =
-    ' Date: ' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
-    '      Time: ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
-})();
+  var links = Array.prototype.slice.call(document.querySelectorAll('#pad-nav a'));
+  var targets = links
+    .map(function (a) { return document.querySelector(a.getAttribute('href')); })
+    .filter(Boolean);
 
+  // highlight the section currently in view
+  if ('IntersectionObserver' in window) {
+    var seen = new Map();
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { seen.set(e.target, e.intersectionRatio); });
+      var best = null, bestRatio = 0;
+      seen.forEach(function (ratio, el) {
+        if (ratio > bestRatio) { bestRatio = ratio; best = el; }
+      });
+      if (!best) return;
+      links.forEach(function (a) {
+        a.classList.toggle('is-active', a.getAttribute('href') === '#' + best.id);
+      });
+    }, { rootMargin: '-15% 0px -70% 0px', threshold: [0, .25, .5, 1] });
+    targets.forEach(function (t) { io.observe(t); });
+  }
+
+  // mobile contents toggle
+  var toggle = document.querySelector('.pad__toggle');
+  var nav = document.getElementById('pad-nav');
+  if (toggle && nav) {
+    toggle.addEventListener('click', function () {
+      var open = nav.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+    nav.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A' && window.matchMedia('(max-width: 880px)').matches) {
+        nav.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+})();
+</script>
+
+<script>
 /* The address is held shuffled and is only put back together when the reader
    asks, so it is never sitting in the markup for a harvester to lift. The
    letters slide to their places rather than snapping, which is a FLIP: measure
@@ -489,6 +607,20 @@ var CLIPS = [
     }, 740 + last + 60);
   });
 })();
+
+/* The badges sit above the stretched link so their tooltips can appear, which
+   also takes them out of the link. Hand the click back to it. */
+(function () {
+  var list = document.querySelector('.pubs');
+  if (!list || !document.body.closest) return;
+  document.addEventListener('click', function (e) {
+    var badges = e.target.closest('.pubs li.linked .badges');
+    if (!badges) return;
+    var link = badges.closest('li').querySelector('a.t');
+    if (link) link.click();
+  });
+})();
 </script>
+
 </body>
 </html>
