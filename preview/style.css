@@ -1117,3 +1117,27 @@ footer.foot { font-family: var(--mono); border-top: 1px solid var(--rule-ink); }
   .pad nav a.is-active .n { margin-right: 0; }
   .pad__foot { border-top: 0; }
 }
+
+/* ------------------------------------------------ one monospace face, all */
+:root {
+  --mono:  "IBM Plex Mono", Consolas, Menlo, "DejaVu Sans Mono",
+           "Pretendard Variable", Pretendard, monospace;   /* Hangul falls through to Pretendard */
+  --sans:  var(--mono);
+  --serif: var(--mono);
+}
+body { font-size: 15.6px; line-height: 1.75; font-variant-ligatures: none; }
+.hero .lede { font-size: 17.4px; line-height: 1.75; }
+.hero h1 .ko { font-family: "Pretendard Variable", Pretendard, sans-serif; }
+.entry .what strong { font-size: 16.2px; font-weight: 600; }
+.entry .what .note { font-size: 14.4px; }
+.pubs li { font-size: 15px; line-height: 1.75; }
+.pubs li::before { font-size: 13.2px; top: 15px; }
+.pubs .au b, .music-line strong { font-weight: 600; }
+.card > h2 + .sub { font-size: 13.8px; }
+.contact .v { font-size: 14.4px; }
+.entry .what em, .music-line em { font-style: normal; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+@media (max-width: 740px) {
+  body { font-size: 14.4px; }
+  .hero .lede { font-size: 15.6px; }
+  .pubs li { font-size: 14px; }
+}
