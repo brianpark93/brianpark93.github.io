@@ -1141,3 +1141,20 @@ body { font-size: 15.6px; line-height: 1.75; font-variant-ligatures: none; }
   .hero .lede { font-size: 15.6px; }
   .pubs li { font-size: 14px; }
 }
+
+/* ----------------------------------------- lists: one field to a line */
+.pubs .au, .pubs .t, .pubs .ve { display: block; }
+.pubs .meta:empty { display: none; }
+.pubs .meta + .meta::before { content: " · "; color: var(--ink-faint); }
+.pubs .badges { margin-left: 0; }
+.pubs .meta:not(:empty) + .badges { margin-left: 1ch; }
+.pubs .t { margin: 2px 0; }
+.pubs .ve { text-decoration: none; color: var(--ink-soft); }
+
+/* ------------------------------------------------------- Hangul: Gungsuh */
+:root {
+  --ko: "Gungsuh", "궁서", "GungSeo", "궁서체", "Song Myung", serif;
+  --mono: "IBM Plex Mono", Consolas, Menlo, "DejaVu Sans Mono",
+          "Gungsuh", "궁서", "GungSeo", "Song Myung", monospace;
+}
+.hero h1 .ko { font-family: var(--ko); font-size: .56em; color: var(--ink-soft); }
