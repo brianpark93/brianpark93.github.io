@@ -1,7 +1,8 @@
 /* =========================================================================
-   Dawon Park — personal site (v2 draft)
-   White ground, soft gradients and a faint grid for depth; the navigation
-   is a retro ruled notepad pinned to the left.
+   Dawon Park — personal site
+   Layout: the clip reel on top, the notepad navigation pinned to the left,
+   one reading column. The skin at the end of the file sets it in a single
+   monospace face, ink on white, with one blue for anything you can act on.
    ========================================================================= */
 
 :root {
@@ -17,8 +18,7 @@
   --pad-margin: rgba(198, 78, 72, .55);
 
   --serif: "Source Serif 4", Charter, Georgia, "Times New Roman", serif;
-  --sans:  "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
-           "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --sans:  var(--mono);          /* the page is set in one monospace face */
   --mono:  "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
   --pad-w:  320px;
@@ -893,3 +893,277 @@ footer.foot a { color: var(--ink-soft); }
 }
 #emailReveal:hover { text-decoration: underline; }
 #emailReveal:focus-visible { outline: 2px solid var(--accent-mid); outline-offset: 2px; }
+
+/* =========================================================================
+   Skin. Everything above this line is the layout -- stage, notepad, measure,
+   breakpoints. What follows only restyles it: ink on white, one blue for
+   anything you can act on, monospace for the labels and the numbers, and a
+   proportional face kept for the reading text.
+   ========================================================================= */
+
+:root {
+  --ink:        #111;
+  --ink-soft:   #3a3a3a;
+  --ink-faint:  #6b6b6b;
+  --accent:     #0a3fb0;
+  --accent-mid: #0a3fb0;
+  --accent-pale:#eef2fb;
+  --rule:       #d9d9d9;
+  --rule-ink:   #111;
+  --paper:      #fff;
+  --field:      #eef2fb;
+  --mono: "IBM Plex Mono", Consolas, Menlo, "DejaVu Sans Mono", monospace;
+}
+
+body { background: #fff; }
+.grid { display: none; }
+
+/* reverse video for keyboard focus, everywhere */
+a:focus-visible, button:focus-visible, summary:focus-visible,
+.pubs li.linked:focus-within {
+  outline: 0 !important;
+  background: var(--ink) !important;
+  color: #fff !important;
+}
+
+/* ------------------------------------------------------------ the notepad */
+.pad {
+  border: 1px solid var(--rule-ink);
+  border-radius: 0;
+  box-shadow: none;
+}
+.pad__bind {
+  height: auto;
+  background: var(--ink);
+  color: #fff;
+  font: 600 12.6px/30px var(--mono);
+  letter-spacing: .14em;
+  padding: 0 19px;
+}
+.pad__bind::before { content: "*KEYWORD"; }
+.pad__bind::after { display: none; }
+.pad__sheet { background-image: none; }
+.pad__sheet::before { display: none; }
+
+.pad__name, .pad nav a, .pad__foot { padding-left: 0; }
+.pad__name { font-size: 16px; font-weight: 600; letter-spacing: .02em; }
+.pad__name small { letter-spacing: .08em; }
+
+.pad nav a { padding-left: 16px; color: var(--ink); }
+.pad nav a::before { content: "*"; left: 0; color: var(--ink-faint); }
+.pad nav a:hover { color: var(--accent); }
+.pad nav a:hover::before { color: var(--accent); transform: none; }
+.pad nav a.is-active { color: #fff; background: var(--ink); font-weight: 600; margin: 0 -19px; padding-left: 35px; }
+.pad nav a.is-active::before { content: "*"; left: 19px; color: #fff; }
+.pad nav a .n { color: var(--ink-faint); float: right; }
+.pad nav a.is-active .n { color: #ccc; margin-right: 19px; }
+
+.pad__foot { border-top: 1px dashed var(--rule); padding-top: 6px; }
+.pad__foot a { color: var(--accent); }
+.pad__foot a::before { content: "$# "; color: var(--ink-faint); white-space: pre; }
+
+/* ------------------------------------------------------------------- hero */
+.hero h1 {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: clamp(34px, 4.6vw, 50px);
+  letter-spacing: .04em;
+}
+.hero h1 .ko { font-family: var(--sans); letter-spacing: 0; }
+.hero .role { font-family: var(--mono); font-size: 14px; letter-spacing: .12em; color: var(--ink-faint); }
+.hero .lede { font-family: var(--sans); font-size: 21px; line-height: 1.7; color: var(--ink-soft); }
+.tags { gap: 6px 8px; }
+.tags li {
+  font-family: var(--mono);
+  font-size: 13.2px;
+  border: 1px solid var(--rule-ink);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  padding: 2px 9px;
+}
+
+/* --------------------------------------------- sections: a rule, a label */
+section.card {
+  margin: 0;
+  padding: 34px 0 30px;
+  border: 0;
+  border-top: 1px solid var(--rule-ink);
+  border-radius: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: none;
+}
+.card > h2 {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .38em;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.card > h2:only-of-type { margin-bottom: 22px; }
+.card > h2 + .sub { font-size: 15px; color: var(--ink-faint); }
+
+/* entries: date, a dotted leader, then the entry */
+.entry { border-top: 0; padding: 10px 0; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; }
+.entry .when {
+  font-family: var(--mono);
+  font-size: 13.8px;
+  color: var(--ink);
+  overflow: hidden;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+.entry .when::after { content: " ......................"; color: var(--ink-faint); }
+.entry .what strong { font-weight: 650; }
+.entry .what .where a, .entry .what .note a { color: var(--accent); }
+
+/* publications: plain numbers, a tint on hover, no lift */
+.pubs li { border-top: 1px dashed var(--rule); padding-left: 52px; border-radius: 0 !important; }
+.pubs li::before {
+  width: auto; height: auto;
+  border: 0; border-radius: 0;
+  background: none;
+  display: block;
+  left: 14px; top: 15px;
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 13.8px;
+  line-height: 1.6;
+  content: counter(pub) ".";
+}
+.pubs li.linked:hover { transform: none; box-shadow: none; background: var(--field); }
+.pubs li.linked:hover a.t { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.pubs .t { font-weight: 600; }
+.pubs .ve { font-style: normal; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+
+.badge {
+  border-radius: 0;
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 12.6px;
+  padding: 0 7px;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+}
+.badge-q1     { background: var(--ink); color: #fff; }
+.badge-q2     { background: #fff; color: var(--ink); }
+.badge-if     { border-color: var(--rule); color: var(--ink-soft); }
+.badge-kci    { border-color: var(--rule); color: var(--ink-faint); }
+.badge-status { border-color: var(--accent); color: var(--accent); background: var(--field); }
+
+/* folds: [+] and [-] */
+details.fold { border-top: 1px dashed var(--rule); }
+details.fold > summary { font-family: var(--mono); font-size: 14.4px; color: var(--accent); gap: 0; }
+details.fold > summary::before {
+  content: "[+]";
+  width: auto; height: auto;
+  border: 0; border-radius: 0; background: none;
+  margin-right: 1ch;
+  font-size: inherit;
+}
+details.fold[open] > summary::before { content: "[-]"; }
+details.fold .count { font-family: var(--mono); }
+
+/* contact: square boxes, the label in mono */
+.contact > a, .contact > span {
+  border-radius: 0;
+  border-color: var(--rule);
+}
+.contact > a:hover { border-color: var(--ink); background: var(--field); transform: none; box-shadow: none; }
+.contact .k { font-family: var(--mono); letter-spacing: .12em; }
+.contact a .v { color: var(--accent); }
+#emailText .ch.is-home, #emailText a { color: var(--accent); }
+
+/* music */
+.music-line a { color: var(--accent); border-bottom-color: rgba(10, 63, 176, .3); }
+.music-links a { border-radius: 0; border-color: var(--ink); color: var(--ink); }
+.music-links a:hover { background: var(--ink); color: #fff; border-color: var(--ink); transform: none; }
+.pick { color: var(--ink-faint); }
+
+footer.foot { font-family: var(--mono); border-top: 1px solid var(--rule-ink); }
+
+/* ------------------------------------------------------------------ stage */
+.stage__slide video { border-radius: 0; box-shadow: none; background: #fff; }
+.stage__slide[data-rel="0"] video { box-shadow: none; }
+.stage__nav {
+  border-radius: 0;
+  border-color: var(--ink);
+  background: #fff;
+  color: var(--ink);
+  box-shadow: none;
+}
+.stage__nav:hover { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: none; }
+.stage__dots button { border-radius: 0; height: 6px; background: #d0d0d0; }
+.stage__dots button:hover { background: #999; }
+.stage__dots button[aria-selected="true"] { background: var(--ink); }
+.stage__scroll { color: var(--ink-faint); }
+.stage__scroll:hover { color: var(--accent); }
+
+@media (max-width: 740px) {
+  section.card { padding: 28px 0 24px; }
+  .entry .when::after { content: ""; }
+  .pubs li { padding-left: 44px; }
+  .pubs li::before { left: 8px; }
+  .pad__toggle { color: var(--accent); }
+}
+@media (max-width: 1280px), (orientation: portrait) {
+  .pad nav a.is-active { margin: 0; padding-left: 16px; }
+  .pad nav a.is-active::before { left: 0; }
+  .pad nav a .n { float: none; }
+  .pad nav a.is-active .n { margin-right: 0; }
+  .pad__foot { border-top: 0; }
+}
+
+/* ------------------------------------------------ one monospace face, all */
+:root {
+  --sans:  var(--mono);
+  --serif: var(--mono);
+}
+body { font-size: 15.6px; line-height: 1.75; font-variant-ligatures: none; }
+.hero .lede { font-size: 17.4px; line-height: 1.75; }
+.entry .what strong { font-size: 16.2px; font-weight: 600; }
+.entry .what .note { font-size: 14.4px; }
+.pubs li { font-size: 15px; line-height: 1.75; }
+.pubs li::before { font-size: 13.2px; top: 15px; }
+.pubs .au b, .music-line strong { font-weight: 600; }
+.card > h2 + .sub { font-size: 13.8px; }
+.contact .v { font-size: 14.4px; }
+.entry .what em, .music-line em { font-style: normal; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+@media (max-width: 740px) {
+  body { font-size: 14.4px; }
+  .hero .lede { font-size: 15.6px; }
+  .pubs li { font-size: 14px; }
+}
+
+/* ----------------------------------------- lists: one field to a line */
+.pubs .au, .pubs .t, .pubs .ve { display: block; }
+.pubs .meta:empty { display: none; }
+.pubs .meta + .meta::before { content: " · "; color: var(--ink-faint); }
+.pubs .badges { margin-left: 0; }
+.pubs .meta:not(:empty) + .badges { margin-left: 1ch; }
+.pubs .t { margin: 2px 0; }
+.pubs .ve { text-decoration: none; color: var(--ink-soft); }
+
+/* ------------------------------------------------------- Hangul: Gungsuh */
+:root {
+  --ko: "Gungsuh", "궁서", "GungSeo", "궁서체", "Song Myung", serif;
+  --mono: "IBM Plex Mono", Consolas, Menlo, "DejaVu Sans Mono",
+          "Gungsuh", "궁서", "GungSeo", "Song Myung", monospace;
+}
+.hero h1 .ko { font-family: var(--ko); font-size: .56em; color: var(--ink-soft); }
+
+/* -------------------------- numbers on the title's first line, exactly */
+.pubs .t { margin: 0 0 2px; }
+.pubs li::before {
+  top: 15px;                    /* the li's own top padding */
+  font-size: inherit;           /* same size and line box as the title, */
+  line-height: inherit;         /* so the two share a baseline          */
+  font-weight: 400;
+}
+
+/* ------------------------------------ Q1 badge: light grey, not black */
+:root { --shade: #ececec; }
+.badge-q1 { background: var(--shade); color: var(--ink); border-color: var(--shade); }
