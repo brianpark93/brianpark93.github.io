@@ -1186,3 +1186,10 @@ body { font-size: 15.6px; line-height: 1.75; font-variant-ligatures: none; }
   .card > h2 { font-size: 16px; letter-spacing: .22em; }
   .pubs .t, .pubs li::before { font-size: 15.6px; }
 }
+
+/* -------------------------- venue, details and badges share one line */
+.pubs .ve { display: inline; }
+.pubs .ve + .meta::before,
+.pubs .meta + .meta::before { content: ", "; color: inherit; }
+.pubs .badges,
+.pubs .meta:not(:empty) + .badges { margin-left: 1ch; }
