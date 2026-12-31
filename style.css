@@ -1283,3 +1283,30 @@ footer.foot::before {
   letter-spacing: 0; text-transform: none; font-size: 14px;
   padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px dashed var(--rule);
 }
+
+/* ------------------------------------------------ the keyword box in ASCII */
+/* +-- *KEYWORD ----+   top: one line of text, clipped at the box's width,
+   |                |   with a "+" pinned to the right end
+   +----------------+   sides: 1px rules on the centre of the "+" column
+   A Plex Mono cell is .6em wide, so at 13px its centre sits 3.9px in. */
+.pad { border: 0; background: #fff; overflow: hidden; --box: var(--ink-soft); }
+.pad__bind, .pad::after {
+  display: block; height: 20px; padding: 0; background: none;
+  font: 400 13px/20px var(--mono); letter-spacing: 0; color: var(--box);
+  white-space: pre; overflow: hidden;
+}
+.pad__bind { position: relative; }
+.pad__bind::before { content: "+-- *KEYWORD ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"; }
+.pad::after { content: "+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"; font-weight: 400; margin-top: -10px; }
+.pad__bind::after, .pad::before {
+  display: block; content: "+"; position: absolute; right: 0; left: auto; bottom: auto;
+  width: auto; height: auto; background: #fff; background-image: none;
+  font: 400 13px/20px var(--mono); color: var(--box);
+}
+.pad__bind::after { top: 0; }
+.pad::before { bottom: 0; z-index: 1; }
+.pad__sheet {
+  margin: -10px 3.4px 0;
+  padding-top: 27px;
+  border-left: 1px solid var(--box); border-right: 1px solid var(--box);
+}
