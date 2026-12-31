@@ -1199,3 +1199,88 @@ body { font-size: 15.6px; line-height: 1.75; font-variant-ligatures: none; }
    on one line, and break a value only where it would otherwise overflow */
 .contact { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
 .contact .v { word-break: normal; overflow-wrap: anywhere; }
+
+/* =========================================================================
+   ASCII layer: no motion, text for the graphic bits (arrows, dots, icons),
+   LS-DYNA keyword cards -- a column ruler over each *SECTION_LABEL, $#
+   comments, bracketed badges -- and the end of an LS-DYNA run at the foot.
+   ========================================================================= */
+
+/* ---------------------------------------------------------- no motion */
+html { scroll-behavior: auto; }
+*, *::before, *::after { transition: none !important; animation: none !important; }
+
+/* ------------------------------------------------------- the clip reel */
+.stage__slide { filter: none !important; }
+.stage__slide:not([data-rel="0"]) { opacity: .18 !important; }
+.stage__slide video { border: 1px solid var(--ink); }
+
+.stage__nav {
+  width: auto; height: auto; padding: 4px 6px;
+  border: 0; border-radius: 0; background: #fff; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  font: 600 20px/1 var(--mono); color: var(--ink);
+}
+.stage__nav:hover,
+.stage__nav--prev:hover, .stage__nav--next:hover, .stage__nav:active { background: var(--ink); color: #fff; box-shadow: none; transform: none; }
+@media (max-width: 880px) {
+  .stage__nav:hover, .stage__nav--prev:hover, .stage__nav--next:hover, .stage__nav:active { transform: translateY(-50%); }
+}
+
+.stage__dots { counter-reset: clip; gap: 1ch; font: 13px/1.6 var(--mono); flex-wrap: wrap; justify-content: center; }
+.stage__dots button {
+  width: auto; height: auto; padding: 0; border: 0; border-radius: 0; background: none;
+  font: inherit; color: var(--ink-faint); cursor: pointer; counter-increment: clip;
+}
+.stage__dots button::before { content: "[" counter(clip) "]"; }
+.stage__dots button:hover { background: none; color: var(--ink); }
+.stage__dots button[aria-selected="true"] { width: auto; background: none; color: var(--ink); }
+.stage__dots button[aria-selected="true"]::before { content: "[" counter(clip) "] " attr(aria-label); }
+
+.stage__scroll { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--ink-faint); }
+.stage__scroll:hover { color: #fff; background: var(--ink); }
+
+/* -------------------------------------------- sections: keyword cards */
+section.card { border-top: 0; }
+section.card::before {
+  content: "$---+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----8----+----9----+---10----+---11----+---12";
+  display: block; overflow: hidden; white-space: nowrap;
+  font: 13px/1 var(--mono); color: var(--ink-faint); margin-bottom: 22px;
+}
+.card > h2 { letter-spacing: .02em; }
+.card > h2::before { content: "*"; }
+.card > h2 + .sub::before { content: "$# "; }
+@media (max-width: 740px) { .card > h2 { letter-spacing: .01em; } }
+
+/* --------------------------------------------- badges as bracketed text */
+.badge, .badge-q1, .badge-if, .badge-kci {
+  border: 0 !important; background: none !important; padding: 0 !important;
+  color: var(--ink-soft) !important;
+}
+.badge::before { content: "["; }
+.badge::after  { content: "]"; }
+.badges { gap: 1ch; }
+.badge.badge-status, .badge[class*="status"] { color: var(--accent) !important; }
+
+/* ------------------------------------------------- lists: no hover lift */
+.pubs li.linked:hover { background: none; }
+.pubs li.linked:hover .t { text-decoration: underline; text-underline-offset: 3px; }
+
+/* --------------------------------------------------------- text links */
+.music-links { gap: 2ch; }
+.music-links a {
+  width: auto; height: auto; padding: 0; border: 0; background: none;
+  font: 15px/1.6 var(--mono); color: var(--accent); text-decoration: none;
+}
+.music-links a:hover { background: var(--ink); color: #fff; transform: none; }
+
+.contact > a, .contact > span { border-style: dashed; }
+
+/* -------------------------------------------- the end of an LS-DYNA run */
+footer.foot { flex-wrap: wrap; border-top: 0; }
+footer.foot::before {
+  content: " N o r m a l    t e r m i n a t i o n";
+  flex-basis: 100%; white-space: pre; color: var(--ink); font-weight: 600;
+  letter-spacing: 0; text-transform: none; font-size: 14px;
+  padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px dashed var(--rule);
+}
