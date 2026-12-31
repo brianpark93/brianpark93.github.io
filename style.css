@@ -1193,3 +1193,9 @@ body { font-size: 15.6px; line-height: 1.75; font-variant-ligatures: none; }
 .pubs .meta + .meta::before { content: ", "; color: inherit; }
 .pubs .badges,
 .pubs .meta:not(:empty) + .badges { margin-left: 1ch; }
+
+/* --------------------------------------- contact: no word split in two */
+/* monospace is wider than the old face: give each card room for its value
+   on one line, and break a value only where it would otherwise overflow */
+.contact { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.contact .v { word-break: normal; overflow-wrap: anywhere; }
