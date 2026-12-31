@@ -1202,7 +1202,7 @@ body { font-size: 15.6px; line-height: 1.75; font-variant-ligatures: none; }
 
 /* =========================================================================
    ASCII layer: no motion, text for the graphic bits (arrows, dots, icons),
-   LS-DYNA keyword cards -- a column ruler over each *SECTION_LABEL, $#
+   LS-DYNA keyword cards -- a ruler (ticks every five columns) over each *SECTION_LABEL, $#
    comments, bracketed badges -- and the end of an LS-DYNA run at the foot.
    ========================================================================= */
 
@@ -1243,7 +1243,7 @@ html { scroll-behavior: auto; }
 /* -------------------------------------------- sections: keyword cards */
 section.card { border-top: 0; }
 section.card::before {
-  content: "$---+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----8----+----9----+---10----+---11----+---12";
+  content: "$----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+";
   display: block; overflow: hidden; white-space: nowrap;
   font: 13px/1 var(--mono); color: var(--ink-faint); margin-bottom: 22px;
 }
