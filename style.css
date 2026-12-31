@@ -1311,3 +1311,7 @@ footer.foot::before {
   padding-top: 27px;
   border-left: 1px solid var(--box); border-right: 1px solid var(--box);
 }
+
+/* ----------------------------------------- education: the school, larger */
+#education .entry .what .where { font-size: 17.4px; color: var(--ink); }
+@media (max-width: 740px) { #education .entry .what .where { font-size: 16.2px; } }
