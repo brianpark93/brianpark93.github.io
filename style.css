@@ -1206,11 +1206,13 @@ body { font-size: 15.6px; line-height: 1.75; font-variant-ligatures: none; }
 
 /* ---------------------------------------------------------- no motion */
 html { scroll-behavior: auto; }
-*, *::before, *::after { transition: none !important; animation: none !important; }
+/* the clip reel keeps its glide; everything else changes at once */
+*:not(.stage__slide), *::before, *::after { transition: none !important; animation: none !important; }
 
 /* ------------------------------------------------------- the clip reel */
 .stage__slide { filter: none !important; }
-.stage__slide:not([data-rel="0"]) { opacity: .18 !important; }
+/* only the two neighbours, so a clip off-stage stays hidden (is-far) */
+.stage__slide[data-rel="1"], .stage__slide[data-rel="-1"] { opacity: .18 !important; }
 .stage__slide video { border: 1px solid var(--ink); }
 
 .stage__nav {
