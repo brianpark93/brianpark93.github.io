@@ -960,7 +960,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 
 .pad__foot { border-top: 1px dashed var(--rule); padding-top: 6px; }
 .pad__foot a { color: var(--accent); }
-.pad__foot a::before { content: "$# "; color: var(--ink-faint); white-space: pre; }
 
 /* ------------------------------------------------------------------- hero */
 .hero h1 {
@@ -1202,8 +1201,7 @@ body { font-size: 15.6px; line-height: 1.75; font-variant-ligatures: none; }
 
 /* =========================================================================
    ASCII layer: no motion, text for the graphic bits (arrows, dots, icons),
-   LS-DYNA keyword cards -- a ruler (ticks every five columns) over each *SECTION_LABEL, $#
-   comments, bracketed badges -- and the end of an LS-DYNA run at the foot.
+   LS-DYNA keyword cards -- a ruler (ticks every five columns) over each *SECTION_LABEL, bracketed badges -- and the end of an LS-DYNA run at the foot.
    ========================================================================= */
 
 /* ---------------------------------------------------------- no motion */
@@ -1243,13 +1241,12 @@ html { scroll-behavior: auto; }
 /* -------------------------------------------- sections: keyword cards */
 section.card { border-top: 0; }
 section.card::before {
-  content: "$----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+";
+  content: "-----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+";
   display: block; overflow: hidden; white-space: nowrap;
   font: 13px/1 var(--mono); color: var(--ink-faint); margin-bottom: 22px;
 }
 .card > h2 { letter-spacing: .02em; }
 .card > h2::before { content: "*"; }
-.card > h2 + .sub::before { content: "$# "; }
 @media (max-width: 740px) { .card > h2 { letter-spacing: .01em; } }
 
 /* --------------------------------------------- badges as bracketed text */
