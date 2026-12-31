@@ -1176,3 +1176,13 @@ body { font-size: 15.6px; line-height: 1.75; font-variant-ligatures: none; }
 .nobr { white-space: nowrap; }
 .pad__toggle::before { content: "[+] "; white-space: pre; }
 .pad__toggle[aria-expanded="true"]::before { content: "[-] "; }
+
+/* ------------------------------------- larger section labels and titles */
+.card > h2 { font-size: 18px; letter-spacing: .3em; }
+.pubs .t { font-size: 17px; line-height: 1.7; }
+/* the number takes the title's size and line box, so they share a baseline */
+.pubs li::before { font-size: 17px; line-height: 1.7; }
+@media (max-width: 740px) {
+  .card > h2 { font-size: 16px; letter-spacing: .22em; }
+  .pubs .t, .pubs li::before { font-size: 15.6px; }
+}
