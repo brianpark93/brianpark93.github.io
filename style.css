@@ -1206,8 +1206,9 @@ body { font-size: 15.6px; line-height: 1.75; font-variant-ligatures: none; }
 
 /* ---------------------------------------------------------- no motion */
 html { scroll-behavior: auto; }
-/* the clip reel keeps its glide; everything else changes at once */
-*:not(.stage__slide), *::before, *::after { transition: none !important; animation: none !important; }
+/* the clip reel keeps its glide and the keyword box its fade-in once the
+   reel is scrolled past; everything else changes at once */
+*:not(.stage__slide):not(.pad), *::before, *::after { transition: none !important; animation: none !important; }
 
 /* ------------------------------------------------------- the clip reel */
 .stage__slide { filter: none !important; }
